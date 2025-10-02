@@ -1,0 +1,205 @@
+### CREAR PLANTILLA 1: Proyecto con indicadores y uso de fondos
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Reporte de Proyecto Comunitario",
+  "descripcion": "Plantilla para extraer información de reportes de proyectos comunitarios con indicadores y uso de fondos",
+  "configuracion": {
+    "nombreProyecto": {
+      "descripcion": "Nombre del proyecto mencionado en el resumen ejecutivo",
+      "tipo": "string"
+    },
+    "mesReporte": {
+      "descripcion": "Mes del reporte",
+      "tipo": "string"
+    },
+    "indicadores": {
+      "descripcion": "Array con todos los indicadores de la tabla 'Indicadores Clave'. Cada objeto debe tener: indicador, metaMensual, resultado, cumplimiento",
+      "tipo": "array",
+      "ejemplo": "[{\"indicador\": \"Niños atendidos\", \"metaMensual\": 300, \"resultado\": 350, \"cumplimiento\": \"117%\"}]"
+    },
+    "usoFondos": {
+      "descripcion": "Array con el uso de fondos. Cada objeto debe tener: categoria, montoAsignado, montoEjecutado, observaciones",
+      "tipo": "array",
+      "ejemplo": "[{\"categoria\": \"Alimentación\", \"montoAsignado\": 5000, \"montoEjecutado\": 4800}]"
+    },
+    "totalNinosAtendidos": {
+      "descripcion": "Número total de niños atendidos mencionado en el resumen",
+      "tipo": "number"
+    }
+  }
+}
+
+### CREAR PLANTILLA 2: Perfil de persona
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Perfil de Persona",
+  "descripcion": "Extrae datos personales básicos de un documento",
+  "configuracion": {
+    "nombre": {
+      "descripcion": "Nombre completo de la persona",
+      "tipo": "string"
+    },
+    "edad": {
+      "descripcion": "Edad en años",
+      "tipo": "number"
+    },
+    "email": {
+      "descripcion": "Correo electrónico",
+      "tipo": "string"
+    },
+    "telefono": {
+      "descripcion": "Número de teléfono con código de país",
+      "tipo": "string"
+    },
+    "direccion": {
+      "descripcion": "Dirección completa",
+      "tipo": "string"
+    },
+    "profesion": {
+      "descripcion": "Profesión u ocupación actual",
+      "tipo": "string"
+    }
+  }
+}
+
+### CREAR PLANTILLA 3: Proyecto educativo
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Proyecto Educativo",
+  "descripcion": "Para proyectos educativos con actividades y participantes",
+  "configuracion": {
+    "nombreProyecto": {
+      "descripcion": "Nombre del proyecto entre comillas",
+      "tipo": "string"
+    },
+    "responsable": {
+      "descripcion": "Nombre del responsable del proyecto",
+      "tipo": "string"
+    },
+    "presupuesto": {
+      "descripcion": "Presupuesto total en USD (solo el número)",
+      "tipo": "number"
+    },
+    "totalEstudiantes": {
+      "descripcion": "Número total de estudiantes atendidos",
+      "tipo": "number"
+    },
+    "actividades": {
+      "descripcion": "Array con las actividades de la tabla. Cada objeto: actividad, participantes, fecha",
+      "tipo": "array"
+    },
+    "satisfaccion": {
+      "descripcion": "Porcentaje de satisfacción (solo el número, sin el símbolo %)",
+      "tipo": "number"
+    }
+  }
+}
+
+### LISTAR TODAS LAS PLANTILLAS
+GET http://localhost:3000/templates
+
+### OBTENER UNA PLANTILLA POR ID
+# Reemplaza {templateId} con el ID real obtenido del POST o GET anterior
+GET http://localhost:3000/templates/template_1759398380987_9xp08w104
+
+### ACTUALIZAR PLANTILLA (solo nombre y descripción)
+# Reemplaza {templateId} con el ID real
+PUT http://localhost:3000/templates/{templateId}
+Content-Type: application/json
+
+{
+  "nombre": "Reporte de Proyecto Comunitario - ACTUALIZADO",
+  "descripcion": "Nueva descripción actualizada"
+}
+
+### ACTUALIZAR PLANTILLA (agregar un campo a la configuración)
+# Reemplaza {templateId} con el ID real
+PUT http://localhost:3000/templates/{templateId}
+Content-Type: application/json
+
+{
+  "configuracion": {
+    "nombreProyecto": {
+      "descripcion": "Nombre del proyecto mencionado en el resumen ejecutivo",
+      "tipo": "string"
+    },
+    "mesReporte": {
+      "descripcion": "Mes del reporte",
+      "tipo": "string"
+    },
+    "indicadores": {
+      "descripcion": "Array con todos los indicadores de la tabla 'Indicadores Clave'. Cada objeto debe tener: indicador, metaMensual, resultado, cumplimiento",
+      "tipo": "array",
+      "ejemplo": "[{\"indicador\": \"Niños atendidos\", \"metaMensual\": 300, \"resultado\": 350, \"cumplimiento\": \"117%\"}]"
+    },
+    "usoFondos": {
+      "descripcion": "Array con el uso de fondos. Cada objeto debe tener: categoria, montoAsignado, montoEjecutado, observaciones",
+      "tipo": "array",
+      "ejemplo": "[{\"categoria\": \"Alimentación\", \"montoAsignado\": 5000, \"montoEjecutado\": 4800}]"
+    },
+    "totalNinosAtendidos": {
+      "descripcion": "Número total de niños atendidos mencionado en el resumen",
+      "tipo": "number"
+    },
+    "fechaReporte": {
+      "descripcion": "Fecha del reporte en formato ISO",
+      "tipo": "string",
+      "ejemplo": "2025-09-30"
+    }
+  }
+}
+
+### ELIMINAR PLANTILLA
+# Reemplaza {templateId} con el ID real
+DELETE http://localhost:3000/templates/{templateId}
+
+###
+### EJEMPLOS DE USO CON EXCEL
+###
+
+### USAR PLANTILLA EN EXCEL (usando templateId)
+# Primero crea una plantilla con el POST anterior, copia su ID
+# Luego usa ese ID en el campo templateId
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test2.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="templateId"
+
+template_1234567890_abc123def
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### COMPARACIÓN: Usar valoresAExtraer directamente (sin plantilla)
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test2.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "nombre": {
+    "descripcion": "Nombre completo de la persona",
+    "tipo": "string"
+  },
+  "edad": {
+    "descripcion": "Edad en años",
+    "tipo": "number"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--

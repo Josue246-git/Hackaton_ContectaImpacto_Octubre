@@ -18,3 +18,12 @@ You `MUST` always use this tool when:
 + Before making architectural decisions to understand existing patterns
 + When debugging issues to check for previous solutions
 + Working with unfamiliar parts of the codebase
+
+## 3. `context7` Library Documentation
+You `MUST` always use context7 tools when:
+
++ Working with any external library or framework
++ Needing documentation for APIs like hono, zod, etc.
++ First use `mcp__context7__resolve-library-id` to get the library ID
++ Then use `mcp__context7__get-library-docs` to fetch documentation
++ Always search for the specific library documentation before implementation

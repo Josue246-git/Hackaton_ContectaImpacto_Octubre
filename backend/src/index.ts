@@ -1,6 +1,9 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { swaggerUI } from '@hono/swagger-ui';
 import { mailRouter } from './mail/mail.router';
+import { processExcelFile } from './excel/excel';
+import { excelRouter } from './excel/excel.router';
+import { templatesRouter } from './excel/templates.router';
 
 const app = new OpenAPIHono();
 
@@ -13,9 +16,8 @@ app.get('/', (c) => {
   });
 });
 
-app.get('/excel', (c) => {
-  return c.text('Hello Hono!');
-});
+app.route('/excel', excelRouter);
+app.route('/templates', templatesRouter);
 
 app.get('/pdf', (c) => {
   return c.text('Hello Hono!');

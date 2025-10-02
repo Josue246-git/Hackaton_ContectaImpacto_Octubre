@@ -1,0 +1,214 @@
+### EJEMPLO 1: Extracción de datos de proyecto con tablas
+### Similar a ejemploConTablas() en extraccion.ts
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test2.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "nombreProyecto": {
+    "descripcion": "Nombre del proyecto mencionado en el resumen ejecutivo",
+    "tipo": "string"
+  },
+  "mesReporte": {
+    "descripcion": "Mes del reporte",
+    "tipo": "string"
+  },
+  "indicadores": {
+    "descripcion": "Array con todos los indicadores de la tabla 'Indicadores Clave'. Cada objeto debe tener: indicador, metaMensual, resultado, cumplimiento",
+    "tipo": "array",
+    "ejemplo": "[{\"indicador\": \"Niños atendidos\", \"metaMensual\": 300, \"resultado\": 350, \"cumplimiento\": \"117%\"}]"
+  },
+  "usoFondos": {
+    "descripcion": "Array con el uso de fondos. Cada objeto debe tener: categoria, montoAsignado, montoEjecutado, observaciones",
+    "tipo": "array",
+    "ejemplo": "[{\"categoria\": \"Alimentación\", \"montoAsignado\": 5000, \"montoEjecutado\": 4800}]"
+  },
+  "totalNinosAtendidos": {
+    "descripcion": "Número total de niños atendidos mencionado en el resumen",
+    "tipo": "number"
+  },
+  "pelicula_favorita": {
+    "descripcion": "Película favorita (campo que no existe en el texto, debe retornar null)",
+    "tipo": "string"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 2: Datos mixtos (tablas + valores sueltos)
+### Similar a ejemploMixto() en extraccion.ts
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "nombreProyecto": {
+    "descripcion": "Nombre del proyecto entre comillas",
+    "tipo": "string"
+  },
+  "responsable": {
+    "descripcion": "Nombre del responsable del proyecto",
+    "tipo": "string"
+  },
+  "presupuesto": {
+    "descripcion": "Presupuesto total en USD (solo el número)",
+    "tipo": "number"
+  },
+  "totalEstudiantes": {
+    "descripcion": "Número total de estudiantes atendidos",
+    "tipo": "number"
+  },
+  "actividades": {
+    "descripcion": "Array con las actividades de la tabla. Cada objeto: actividad, participantes, fecha",
+    "tipo": "array"
+  },
+  "satisfaccion": {
+    "descripcion": "Porcentaje de satisfacción (solo el número, sin el símbolo %)",
+    "tipo": "number"
+  },
+  "colorFavorito": {
+    "descripcion": "Color favorito del responsable (campo que no existe, debe retornar null)",
+    "tipo": "string"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 3: Perfil simple (sin tablas)
+### Similar a ejemploPerfil() en extraccion.ts
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test2.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "nombre": {
+    "descripcion": "Nombre completo de la persona",
+    "tipo": "string"
+  },
+  "edad": {
+    "descripcion": "Edad en años",
+    "tipo": "number"
+  },
+  "email": {
+    "descripcion": "Correo electrónico",
+    "tipo": "string"
+  },
+  "telefono": {
+    "descripcion": "Número de teléfono con código de país",
+    "tipo": "string"
+  },
+  "direccion": {
+    "descripcion": "Dirección completa",
+    "tipo": "string"
+  },
+  "profesion": {
+    "descripcion": "Profesión u ocupación actual",
+    "tipo": "string"
+  },
+  "mascota": {
+    "descripcion": "Nombre de la mascota (campo que no existe, debe retornar null)",
+    "tipo": "string"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 4: Solo convertir a Markdown (sin extracción)
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 5: Múltiples campos inexistentes (todos retornan null)
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "inventoQueNoExiste": {
+    "descripcion": "Descripción de un invento que no aparece en el documento",
+    "tipo": "string"
+  },
+  "numeroMagico": {
+    "descripcion": "Un número mágico que no existe en el texto",
+    "tipo": "number"
+  },
+  "listaFantasma": {
+    "descripcion": "Una lista de elementos que no están en el documento",
+    "tipo": "array"
+  },
+  "objetoInexistente": {
+    "descripcion": "Un objeto complejo que no existe",
+    "tipo": "object"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 6: Extracción con tipos específicos y ejemplos
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test2.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "totales": {
+    "descripcion": "Array con todos los totales numéricos encontrados en las tablas",
+    "tipo": "array",
+    "ejemplo": "[100, 200, 300]"
+  },
+  "encabezados": {
+    "descripcion": "Array con todos los encabezados de las tablas",
+    "tipo": "array",
+    "ejemplo": "[\"Nombre\", \"Edad\", \"Ciudad\"]"
+  },
+  "primeraFila": {
+    "descripcion": "Objeto con los datos de la primera fila de la primera tabla",
+    "tipo": "object",
+    "ejemplo": "{\"nombre\": \"Juan\", \"edad\": 30}"
+  },
+  "esValidoElDocumento": {
+    "descripcion": "Boolean indicando si el documento contiene datos válidos y completos",
+    "tipo": "boolean"
+  },
+  "anioInexistente": {
+    "descripcion": "Año que no aparece en ninguna parte (debe ser null)",
+    "tipo": "number"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--

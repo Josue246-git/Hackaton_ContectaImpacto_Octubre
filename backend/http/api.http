@@ -1,40 +1,26 @@
 @baseUrl = http://localhost:3000
 
-### Login
-POST {{baseUrl}}/auth/login
+@filePath = ./test_files/test.xlsx
 
-### Get session status
-GET {{baseUrl}}/auth/session-status
+### Procesar Excel
+POST {{baseUrl}}/excel
+Content-Type: multipart/form-data; boundary=WebAppBoundary
 
-### Get all activities
-GET {{baseUrl}}/activities
-Authorization: Bearer {{apiKey}}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="test.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
-### Get activity by id
-GET {{baseUrl}}/activities/123
-Authorization: Bearer {{apiKey}}
+< ./test_files/test.xlsx
+--WebAppBoundary--
 
-### Create activity
-POST {{baseUrl}}/activities
-Authorization: Bearer {{apiKey}}
-Content-Type: application/json
+### Procesar Excel datos dispersos
+POST {{baseUrl}}/excel
+Content-Type: multipart/form-data; boundary=WebAppBoundary
 
-{
-    "titulo": "New Activity",
-    "id": 123,
-    "materia": "Test Subject",
-    "fecha_entrega": "2024-12-31T23:59:59Z",
-    "tipo": "tarea"
-}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="test2.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
+< ./test_files/test2.xlsx
+--WebAppBoundary--
 
-# @foroId = 21113
-@foroId = 21114
-
-### Get foro basic listing (solo titulo, autor, fecha, numero_replicas)
-GET {{baseUrl}}/forums/{{foroId}}
-Authorization: Bearer {{apiKey}}
-
-### Get foro full details (con todos los debates y replicas completas)
-GET {{baseUrl}}/forums/{{foroId}}/full
-Authorization: Bearer {{apiKey}}
