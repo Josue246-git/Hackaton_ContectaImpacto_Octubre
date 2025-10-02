@@ -5,6 +5,7 @@ import {
   webhook,
   sendMailHandler,
   setCustomWebhook,
+  getCustomWebhook,
   getMailFiltersHandler,
   addMailFilterHandler,
   updateMailFilterHandler,
@@ -18,6 +19,7 @@ import {
   webhookRoute,
   sendMailRoute,
   setCustomWebhookRoute,
+  getCustomWebhookRoute,
   getMailFiltersRoute,
   addMailFilterRoute,
   updateMailFilterRoute,
@@ -36,6 +38,7 @@ mailRouter.openapi(oauth2CallbackRoute, oauth2callback);
 mailRouter.openapi(sendMailRoute, sendMailHandler);
 mailRouter.openapi(webhookRoute, webhook);
 mailRouter.openapi(setCustomWebhookRoute, setCustomWebhook);
+mailRouter.openapi(getCustomWebhookRoute, getCustomWebhook);
 
 // Mail filters
 mailRouter.openapi(getMailFiltersRoute, getMailFiltersHandler);

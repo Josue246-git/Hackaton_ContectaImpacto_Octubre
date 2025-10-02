@@ -267,6 +267,18 @@ export async function setCustomWebhook(c: any) {
   }
 }
 
+export async function getCustomWebhook(c: any) {
+  try {
+    const url = await getWebhookUrl()
+    return c.json({ 
+      url: url, 
+      configured: url !== null 
+    }, 200)
+  } catch (error) {
+    return c.json({ error: 'Error al obtener webhook' }, 500)
+  }
+}
+
 export async function getMailFiltersHandler(c: any) {
   const filters = await getMailFilters()
   return c.json(filters, 200)

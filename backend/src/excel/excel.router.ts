@@ -1,13 +1,19 @@
-import { Hono } from "hono";
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { processExcelFile } from "./excel";
 import { procesarTexto, type ConfiguracionExtraccion } from "../extraction/extraccion";
 import { TemplateStorage } from "../extraction/templates.storage";
 import { getExcelDefaultTemplateId, saveExcelDefaultTemplateId } from "./excel.storage";
+import {
+  processExcelRoute,
+  setExcelDefaultTemplateRoute,
+  getExcelDefaultTemplateRoute,
+} from './excel.routes';
 
-const excelRouter = new Hono()
+const excelRouter = new OpenAPIHono();
 
-excelRouter.post('/', async (c) => {
-    console.log('Received request for /excel endpoint');
+// @ts-ignore - Los schemas de respuesta están simplificados
+excelRouter.openapi(processExcelRoute, async (c) => {
+  console.log('📊 Received request for /excel endpoint');
   
   try {
     const body = await c.req.parseBody();
@@ -16,7 +22,10 @@ excelRouter.post('/', async (c) => {
     const templateId = body['templateId'];
 
     if (!file || !(file instanceof File)) {
-      return c.json({ error: 'No file uploaded' }, 400);
+      return c.json({ 
+        success: false,
+        error: 'No file uploaded' 
+      }, 400);
     }
 
     // Validar que sea un archivo Excel
@@ -27,6 +36,7 @@ excelRouter.post('/', async (c) => {
 
     if (!validTypes.includes(file.type)) {
       return c.json({
+        success: false,
         error: 'Tipo de archivo no válido. Por favor, sube un archivo de Excel (.xlsx o .xls)'
       }, 400);
     }
@@ -37,6 +47,7 @@ excelRouter.post('/', async (c) => {
 
     if (templateId && valoresAExtraer) {
       return c.json({
+        success: false,
         error: 'No se puede proporcionar tanto templateId como valoresAExtraer. Elige uno.',
         hint: 'Usa templateId para usar una plantilla guardada, o valoresAExtraer para configuración directa'
       }, 400);
@@ -49,6 +60,7 @@ excelRouter.post('/', async (c) => {
 
       if (!template) {
         return c.json({
+          success: false,
           error: `Plantilla con ID '${templateIdStr}' no encontrada`,
           hint: 'Usa GET /templates para listar las plantillas disponibles'
         }, 404);
@@ -65,6 +77,7 @@ excelRouter.post('/', async (c) => {
 
         if (typeof valoresObj !== 'object' || Array.isArray(valoresObj)) {
           return c.json({
+            success: false,
             error: 'valoresAExtraer debe ser un objeto con campos que tengan: descripcion, tipo, y opcionalmente ejemplo',
             example: {
               "nombre": {
@@ -81,6 +94,7 @@ excelRouter.post('/', async (c) => {
         usedTemplateInfo = { source: 'direct' };
       } catch (error) {
         return c.json({
+          success: false,
           error: 'Formato inválido para valoresAExtraer. Debe ser un objeto JSON válido'
         }, 400);
       }
@@ -110,41 +124,31 @@ excelRouter.post('/', async (c) => {
     return c.json({
       success: true,
       fileName: result.fileName,
-      totalSheets: result.sheets.length,
       markdown: md,
       extractedData: extractedData,
       templateUsed: usedTemplateInfo,
-      sheets: result.sheets.map(sheet => ({
-        name: sheet.sheetName,
-        headers: sheet.headers,
-        rowCount: sheet.rows.length
-      }))
     });
   } catch (error) {
-    console.error('Error processing Excel file:', error);
+    console.error('❌ Error processing Excel file:', error);
     return c.json({ 
+      success: false,
       error: 'Failed to process Excel file',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);
   }
-})
+});
 
-// Configurar plantilla por defecto para Excel
-excelRouter.post('/default-template', async (c) => {
+// @ts-ignore - Los schemas de respuesta están simplificados
+excelRouter.openapi(setExcelDefaultTemplateRoute, async (c) => {
   try {
     const body = await c.req.json();
     const { templateId } = body;
-
-    if (!templateId || typeof templateId !== 'string') {
-      return c.json({
-        error: 'El campo templateId es requerido y debe ser un string'
-      }, 400);
-    }
 
     // Validar que la plantilla existe
     const template = TemplateStorage.getById(templateId);
     if (!template) {
       return c.json({
+        success: false,
         error: `Plantilla con ID '${templateId}' no encontrada`,
         hint: 'Usa GET /templates para listar las plantillas disponibles'
       }, 404);
@@ -158,8 +162,9 @@ excelRouter.post('/default-template', async (c) => {
       templateName: template.nombre
     }, 200);
   } catch (error) {
-    console.error('Error setting default template:', error);
+    console.error('❌ Error setting default template:', error);
     return c.json({
+      success: false,
       error: 'Error al configurar plantilla por defecto',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);
@@ -167,14 +172,14 @@ excelRouter.post('/default-template', async (c) => {
 });
 
 // Obtener plantilla por defecto para Excel
-excelRouter.get('/default-template', async (c) => {
+// @ts-ignore - Los schemas de respuesta están simplificados
+excelRouter.openapi(getExcelDefaultTemplateRoute, async (c) => {
   try {
     const templateId = await getExcelDefaultTemplateId();
 
     if (!templateId) {
       return c.json({
         success: true,
-        message: 'No hay plantilla por defecto configurada para Excel',
         templateId: null,
         template: null
       }, 200);
@@ -182,23 +187,15 @@ excelRouter.get('/default-template', async (c) => {
 
     const template = TemplateStorage.getById(templateId);
 
-    if (!template) {
-      return c.json({
-        success: false,
-        message: 'La plantilla por defecto configurada ya no existe',
-        templateId: null,
-        template: null
-      }, 200);
-    }
-
     return c.json({
       success: true,
       templateId,
       template
     }, 200);
   } catch (error) {
-    console.error('Error getting default template:', error);
+    console.error('❌ Error getting default template:', error);
     return c.json({
+      success: false,
       error: 'Error al obtener plantilla por defecto',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);

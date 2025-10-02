@@ -1,12 +1,18 @@
-import { Hono } from "hono";
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { processPDFWithVision } from "./pdf";
 import type { ConfiguracionExtraccion } from "../extraction/extraccion";
 import { TemplateStorage } from "../extraction/templates.storage";
 import { getPDFDefaultTemplateId, savePDFDefaultTemplateId } from "./pdf.storage";
+import {
+  processPDFRoute,
+  setPDFDefaultTemplateRoute,
+  getPDFDefaultTemplateRoute,
+} from './pdf.routes';
 
-const pdfRouter = new Hono();
+const pdfRouter = new OpenAPIHono();
 
-pdfRouter.post('/', async (c) => {
+// @ts-ignore - Los schemas de respuesta están simplificados
+pdfRouter.openapi(processPDFRoute, async (c) => {
   console.log('📄 Received request for /pdf endpoint');
 
   try {
@@ -16,7 +22,10 @@ pdfRouter.post('/', async (c) => {
     const templateId = body['templateId'];
 
     if (!file || !(file instanceof File)) {
-      return c.json({ error: 'No file uploaded' }, 400);
+      return c.json({ 
+        success: false,
+        error: 'No file uploaded' 
+      }, 400);
     }
 
     // Validar que sea un archivo PDF
@@ -26,6 +35,7 @@ pdfRouter.post('/', async (c) => {
 
     if (!validTypes.includes(file.type)) {
       return c.json({
+        success: false,
         error: 'Tipo de archivo no válido. Por favor, sube un archivo PDF (.pdf)'
       }, 400);
     }
@@ -36,6 +46,7 @@ pdfRouter.post('/', async (c) => {
 
     if (templateId && valoresAExtraer) {
       return c.json({
+        success: false,
         error: 'No se puede proporcionar tanto templateId como valoresAExtraer. Elige uno.',
         hint: 'Usa templateId para usar una plantilla guardada, o valoresAExtraer para configuración directa'
       }, 400);
@@ -98,6 +109,7 @@ pdfRouter.post('/', async (c) => {
     // Validar que haya configuración
     if (Object.keys(valoresObj).length === 0) {
       return c.json({
+        success: false,
         error: 'Debes proporcionar templateId, valoresAExtraer, o configurar una plantilla por defecto',
         hint: 'Usa POST /pdf/default-template para configurar una plantilla por defecto'
       }, 400);
@@ -132,13 +144,15 @@ pdfRouter.post('/', async (c) => {
 });
 
 // Configurar plantilla por defecto para PDF
-pdfRouter.post('/default-template', async (c) => {
+// @ts-ignore - Los schemas de respuesta están simplificados
+pdfRouter.openapi(setPDFDefaultTemplateRoute, async (c) => {
   try {
     const body = await c.req.json();
     const { templateId } = body;
 
     if (!templateId || typeof templateId !== 'string') {
       return c.json({
+        success: false,
         error: 'El campo templateId es requerido y debe ser un string'
       }, 400);
     }
@@ -147,6 +161,7 @@ pdfRouter.post('/default-template', async (c) => {
     const template = TemplateStorage.getById(templateId);
     if (!template) {
       return c.json({
+        success: false,
         error: `Plantilla con ID '${templateId}' no encontrada`,
         hint: 'Usa GET /templates para listar las plantillas disponibles'
       }, 404);
@@ -169,7 +184,8 @@ pdfRouter.post('/default-template', async (c) => {
 });
 
 // Obtener plantilla por defecto para PDF
-pdfRouter.get('/default-template', async (c) => {
+// @ts-ignore - Los schemas de respuesta están simplificados
+pdfRouter.openapi(getPDFDefaultTemplateRoute, async (c) => {
   try {
     const templateId = await getPDFDefaultTemplateId();
 

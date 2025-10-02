@@ -64,23 +64,47 @@ export type GmailLabel = z.infer<typeof GmailLabelSchema>;
 
 // Request Schemas
 export const SendMailRequestSchema = z.object({
-  to: z.string().email('Debe ser un email válido').openapi({ example: 'recipient@example.com' }),
-  subject: z.string().min(1, 'El asunto es obligatorio').openapi({ example: 'Hello from API' }),
-  body: z.string().min(1, 'El cuerpo es obligatorio').openapi({ example: 'This is the email body' }),
-  html: z.string().optional().openapi({ example: '<h1>Hello</h1><p>This is HTML email</p>' }),
-}).openapi('SendMailRequest');
+  to: z.string().email('Debe ser un email válido').openapi({ 
+    description: 'Dirección de email del destinatario',
+    example: 'recipient@example.com' 
+  }),
+  subject: z.string().min(1, 'El asunto es obligatorio').openapi({ 
+    description: 'Asunto del correo electrónico',
+    example: 'Informe de Impacto Social - Enero 2024' 
+  }),
+  body: z.string().min(1, 'El cuerpo es obligatorio').openapi({ 
+    description: 'Contenido del correo en texto plano',
+    example: 'Hola, adjunto el informe de impacto social del mes.' 
+  }),
+  html: z.string().optional().openapi({ 
+    description: 'Contenido del correo en formato HTML (opcional)',
+    example: '<h1>Informe</h1><p>Adjunto el informe de impacto social.</p>' 
+  }),
+}).openapi('SendMailRequest', {
+  description: 'Solicitud para enviar un correo electrónico a través de Gmail'
+});
 
 export type SendMailRequest = z.infer<typeof SendMailRequestSchema>;
 
 export const AddMailFilterRequestSchema = z.object({
-  email: z.string().min(1, 'El email es obligatorio').openapi({ example: 'filter@example.com' }),
-}).openapi('AddMailFilterRequest');
+  email: z.string().min(1, 'El email es obligatorio').openapi({ 
+    description: 'Email del remitente a filtrar',
+    example: 'ong@example.com' 
+  }),
+}).openapi('AddMailFilterRequest', {
+  description: 'Solicitud para agregar un filtro de correo simple (sin plantilla)'
+});
 
 export type AddMailFilterRequest = z.infer<typeof AddMailFilterRequestSchema>;
 
 export const SetWebhookRequestSchema = z.object({
-  url: z.string().url('Debe ser una URL válida').openapi({ example: 'https://example.com/webhook' }),
-}).openapi('SetWebhookRequest');
+  url: z.string().url('Debe ser una URL válida').openapi({ 
+    description: 'URL donde se reenviarán los correos filtrados',
+    example: 'https://api.tuapp.com/webhooks/gmail' 
+  }),
+}).openapi('SetWebhookRequest', {
+  description: 'Configuración del webhook personalizado para recibir correos filtrados'
+});
 
 export type SetWebhookRequest = z.infer<typeof SetWebhookRequestSchema>;
 
@@ -111,13 +135,33 @@ export type GmailWebhookData = z.infer<typeof GmailWebhookDataSchema>;
 
 // Custom webhook payload (what we send to the user's webhook)
 export const CustomWebhookPayloadSchema = z.object({
-  from: z.string().openapi({ example: 'sender@example.com' }),
-  subject: z.string().optional().openapi({ example: 'Email Subject' }),
-  body: z.string().nullable().openapi({ example: 'Email body content' }),
-  extractedData: z.record(z.any()).nullable().openapi({
-    example: { nombre: 'Juan Pérez', edad: 30, email: 'juan@example.com' }
+  from: z.string().openapi({ 
+    description: 'Email del remitente del correo',
+    example: 'reportes@ong.org' 
   }),
-}).openapi('CustomWebhookPayload');
+  subject: z.string().optional().openapi({ 
+    description: 'Asunto del correo',
+    example: 'Informe Mensual - Enero 2024' 
+  }),
+  body: z.string().nullable().openapi({ 
+    description: 'Contenido completo del correo',
+    example: 'Hola, adjunto el informe mensual con los indicadores de impacto social...' 
+  }),
+  extractedData: z.record(z.string(), z.any()).nullable(),
+}).openapi('CustomWebhookPayload', {
+  description: 'Payload que se envía al webhook personalizado cuando se recibe un correo filtrado. El campo extractedData contiene los datos estructurados extraídos del correo usando la plantilla configurada.',
+  example: {
+    from: 'reportes@ong.org',
+    subject: 'Informe Mensual - Enero 2024',
+    body: 'Contenido del correo...',
+    extractedData: {
+      nombreProyecto: 'Educación Rural',
+      beneficiarios: 150,
+      presupuesto: 50000,
+      indicadores: ['asistencia', 'graduación', 'satisfacción']
+    }
+  }
+});
 
 export type CustomWebhookPayload = z.infer<typeof CustomWebhookPayloadSchema>;
 
@@ -129,31 +173,85 @@ export const LoginResponseSchema = z.object({
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
 export const GenericSuccessResponseSchema = z.object({
-  message: z.string().openapi({ example: 'Operación exitosa' }),
-}).openapi('GenericSuccessResponse');
+  message: z.string().openapi({ 
+    description: 'Mensaje de éxito de la operación',
+    example: 'Operación exitosa' 
+  }),
+  email: z.string().optional().openapi({
+    description: 'Email relacionado (cuando aplique)',
+    example: 'filter@example.com'
+  }),
+  templateId: z.string().optional().openapi({
+    description: 'ID de plantilla relacionado (cuando aplique)',
+    example: 'template_1234567890_abc123def'
+  }),
+  templateName: z.string().optional().openapi({
+    description: 'Nombre de plantilla relacionado (cuando aplique)',
+    example: 'Plantilla Informes ONG'
+  }),
+}).openapi('GenericSuccessResponse', {
+  description: 'Respuesta exitosa genérica de la API'
+});
 
 export type GenericSuccessResponse = z.infer<typeof GenericSuccessResponseSchema>;
 
 export const ErrorResponseSchema = z.object({
-  error: z.string().openapi({ example: 'Error al procesar la solicitud' }),
-  errorCode: z.string().optional().openapi({ example: 'TOKEN_EXPIRED' }),
-  details: z.any().optional().openapi({ example: [] }),
-}).openapi('ErrorResponse');
+  error: z.string().openapi({ 
+    description: 'Mensaje de error descriptivo',
+    example: 'Error al procesar la solicitud' 
+  }),
+  errorCode: z.string().optional().openapi({ 
+    description: 'Código de error (cuando aplique)',
+    example: 'TOKEN_EXPIRED' 
+  }),
+  details: z.any().optional().openapi({ 
+    description: 'Detalles adicionales del error',
+    example: [] 
+  }),
+}).openapi('ErrorResponse', {
+  description: 'Respuesta de error estándar de la API'
+});
 
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
 
+// Webhook Configuration Response
+export const WebhookConfigResponseSchema = z.object({
+  url: z.string().nullable().openapi({
+    description: 'URL del webhook personalizado configurado',
+    example: 'https://api.tuapp.com/webhooks/gmail'
+  }),
+  configured: z.boolean().openapi({
+    description: 'Indica si hay un webhook configurado',
+    example: true
+  }),
+}).openapi('WebhookConfigResponse', {
+  description: 'Configuración actual del webhook personalizado'
+});
+
+export type WebhookConfigResponse = z.infer<typeof WebhookConfigResponseSchema>;
+
 // Mail Filter
 export const MailFilterSchema = z.object({
-  email: z.string().openapi({ example: 'filter@example.com' }),
-  templateId: z.string().optional().openapi({ example: 'template_1234567890_abc123def' }),
-}).openapi('MailFilter');
+  email: z.string().openapi({ 
+    description: 'Email del remitente filtrado',
+    example: 'reportes@ong.org' 
+  }),
+  templateId: z.string().optional().openapi({ 
+    description: 'ID de la plantilla de extracción asociada (opcional)',
+    example: 'template_1234567890_abc123def' 
+  }),
+}).openapi('MailFilter', {
+  description: 'Configuración de un filtro de correo con su plantilla asociada'
+});
 
 export type MailFilter = z.infer<typeof MailFilterSchema>;
 
 export const MailFiltersResponseSchema = z.array(MailFilterSchema).openapi('MailFiltersResponse', {
+  description: 'Lista de filtros de correo configurados',
   example: [
-    { email: 'filter1@example.com', templateId: 'template_123' },
-    { email: 'filter2@example.com' }
+    { email: 'reportes@ong.org', templateId: 'template_123' },
+    { email: 'informes@fundacion.org' },
+    { email: 'impacto@asociacion.org', templateId: 'template_456' }
   ]
 });
 
@@ -161,8 +259,16 @@ export type MailFiltersResponse = z.infer<typeof MailFiltersResponseSchema>;
 
 // Updated AddMailFilterRequest to include optional templateId
 export const AddMailFilterWithTemplateRequestSchema = z.object({
-  email: z.string().min(1, 'El email es obligatorio').openapi({ example: 'filter@example.com' }),
-  templateId: z.string().optional().openapi({ example: 'template_1234567890_abc123def' }),
-}).openapi('AddMailFilterWithTemplateRequest');
+  email: z.string().min(1, 'El email es obligatorio').openapi({ 
+    description: 'Email del remitente cuyos correos serán procesados',
+    example: 'informes@ong.org' 
+  }),
+  templateId: z.string().optional().openapi({ 
+    description: 'ID de la plantilla de extracción a usar (opcional). Si no se proporciona, se usa la plantilla por defecto si existe.',
+    example: 'template_1234567890_abc123def' 
+  }),
+}).openapi('AddMailFilterWithTemplateRequest', {
+  description: 'Solicitud para agregar un filtro de correo con plantilla de extracción opcional'
+});
 
 export type AddMailFilterWithTemplateRequest = z.infer<typeof AddMailFilterWithTemplateRequestSchema>;

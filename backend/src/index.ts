@@ -28,14 +28,86 @@ app.route('/mail', mailRouter);
 app.doc31('/openapi.json', {
   openapi: '3.1.0',
   info: {
-    title: 'Gmail Integration API',
+    title: 'ConectaImpacto API',
     version: '1.0.0',
-    description: 'API para integración con Gmail - envío de correos, webhooks y filtros',
+    description: `
+# 🌟 API de Procesamiento de Documentos y Gmail
+
+API completa para ONGs e instituciones de impacto social que automatiza:
+- 📧 **Gmail**: Envío de correos, webhooks y filtros inteligentes
+- 📊 **Excel**: Extracción y procesamiento de datos de hojas de cálculo
+- 📄 **PDF**: Análisis de documentos con IA (OpenAI Vision API)
+
+## 🚀 Características Principales
+
+- **Autenticación OAuth2**: Integración segura con Gmail
+- **Webhooks**: Notificaciones en tiempo real de emails
+- **Plantillas**: Sistema de plantillas para extracción consistente
+- **IA**: Procesamiento inteligente de documentos con OpenAI
+
+## 📖 Documentación
+
+Visita [/docs](/docs) para la documentación interactiva completa.
+    `.trim(),
   },
   servers: [
     {
       url: 'http://localhost:3000',
-      description: 'Development server',
+      description: 'Servidor de desarrollo',
+    },
+    {
+      url: 'https://api.conectaimpacto.org',
+      description: 'Servidor de producción',
+    },
+  ],
+  tags: [
+    {
+      name: '📧 Mail',
+      description: 'Gestión completa de correos electrónicos con Gmail',
+    },
+    {
+      name: '📧 Mail - Autenticación',
+      description: 'Endpoints para autenticación OAuth2 con Gmail',
+    },
+    {
+      name: '📧 Mail - Operaciones',
+      description: 'Envío y gestión de correos electrónicos',
+    },
+    {
+      name: '📧 Mail - Webhooks',
+      description: 'Configuración de webhooks para notificaciones en tiempo real',
+    },
+    {
+      name: '📧 Mail - Filtros',
+      description: 'CRUD de filtros de correo personalizados',
+    },
+    {
+      name: '📧 Mail - Configuración',
+      description: 'Configuración de plantillas y ajustes',
+    },
+    {
+      name: '📊 Excel',
+      description: 'Procesamiento y extracción de datos de archivos Excel',
+    },
+    {
+      name: '📊 Excel - Procesamiento',
+      description: 'Extracción de datos de hojas de cálculo',
+    },
+    {
+      name: '📊 Excel - Configuración',
+      description: 'Gestión de plantillas por defecto',
+    },
+    {
+      name: '📄 PDF',
+      description: 'Análisis de documentos PDF con IA',
+    },
+    {
+      name: '📄 PDF - Procesamiento',
+      description: 'Extracción de información de PDFs usando OpenAI Vision API',
+    },
+    {
+      name: '📄 PDF - Configuración',
+      description: 'Gestión de plantillas por defecto para PDFs',
     },
   ],
 });

@@ -1,18 +1,378 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Gmail Integration API",
+    "title": "ConectaImpacto API",
     "version": "1.0.0",
-    "description": "API para integración con Gmail - envío de correos, webhooks y filtros"
+    "description": "# 🌟 API de Procesamiento de Documentos y Gmail\n\nAPI completa para ONGs e instituciones de impacto social que automatiza:\n- 📧 **Gmail**: Envío de correos, webhooks y filtros inteligentes\n- 📊 **Excel**: Extracción y procesamiento de datos de hojas de cálculo\n- 📄 **PDF**: Análisis de documentos con IA (OpenAI Vision API)\n\n## 🚀 Características Principales\n\n- **Autenticación OAuth2**: Integración segura con Gmail\n- **Webhooks**: Notificaciones en tiempo real de emails\n- **Plantillas**: Sistema de plantillas para extracción consistente\n- **IA**: Procesamiento inteligente de documentos con OpenAI\n\n## 📖 Documentación\n\nVisita [/docs](/docs) para la documentación interactiva completa."
   },
   "servers": [
     {
       "url": "http://localhost:3000",
-      "description": "Development server"
+      "description": "Servidor de desarrollo"
+    },
+    {
+      "url": "https://api.conectaimpacto.org",
+      "description": "Servidor de producción"
+    }
+  ],
+  "tags": [
+    {
+      "name": "📧 Mail",
+      "description": "Gestión completa de correos electrónicos con Gmail"
+    },
+    {
+      "name": "📧 Mail - Autenticación",
+      "description": "Endpoints para autenticación OAuth2 con Gmail"
+    },
+    {
+      "name": "📧 Mail - Operaciones",
+      "description": "Envío y gestión de correos electrónicos"
+    },
+    {
+      "name": "📧 Mail - Webhooks",
+      "description": "Configuración de webhooks para notificaciones en tiempo real"
+    },
+    {
+      "name": "📧 Mail - Filtros",
+      "description": "CRUD de filtros de correo personalizados"
+    },
+    {
+      "name": "📧 Mail - Configuración",
+      "description": "Configuración de plantillas y ajustes"
+    },
+    {
+      "name": "📊 Excel",
+      "description": "Procesamiento y extracción de datos de archivos Excel"
+    },
+    {
+      "name": "📊 Excel - Procesamiento",
+      "description": "Extracción de datos de hojas de cálculo"
+    },
+    {
+      "name": "📊 Excel - Configuración",
+      "description": "Gestión de plantillas por defecto"
+    },
+    {
+      "name": "📄 PDF",
+      "description": "Análisis de documentos PDF con IA"
+    },
+    {
+      "name": "📄 PDF - Procesamiento",
+      "description": "Extracción de información de PDFs usando OpenAI Vision API"
+    },
+    {
+      "name": "📄 PDF - Configuración",
+      "description": "Gestión de plantillas por defecto para PDFs"
     }
   ],
   "components": {
     "schemas": {
+      "ExcelProcessSuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que el procesamiento fue exitoso"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Nombre del archivo procesado",
+            "example": "informe_beneficiarios.xlsx"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Contenido del Excel convertido a formato Markdown",
+            "example": "# Sheet1\n\n| Nombre | Edad | Ciudad |\n|--------|------|--------|\n| Juan | 25 | Lima |"
+          },
+          "extractedData": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Datos extraídos del archivo usando la plantilla",
+            "example": {
+              "totalBeneficiarios": 150,
+              "montoTotal": 50000,
+              "proyectos": [
+                "Educación",
+                "Salud"
+              ]
+            }
+          },
+          "templateUsed": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "specific",
+                  "direct",
+                  "default"
+                ],
+                "description": "Origen de la configuración usada"
+              },
+              "templateId": {
+                "type": "string",
+                "description": "ID de la plantilla usada"
+              },
+              "templateName": {
+                "type": "string",
+                "description": "Nombre de la plantilla usada"
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "description": "Información sobre la plantilla usada"
+          }
+        },
+        "required": [
+          "success",
+          "fileName",
+          "markdown"
+        ],
+        "description": "Respuesta exitosa del procesamiento de archivo Excel"
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ],
+            "description": "Indica que la operación falló"
+          },
+          "error": {
+            "type": "string",
+            "description": "Mensaje de error descriptivo",
+            "example": "Tipo de archivo no válido"
+          },
+          "hint": {
+            "type": "string",
+            "description": "Sugerencia para resolver el error",
+            "example": "Por favor, sube un archivo de Excel (.xlsx o .xls)"
+          },
+          "details": {
+            "description": "Detalles adicionales del error"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "Respuesta de error estándar"
+      },
+      "ExcelDefaultTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que la operación fue exitosa"
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensaje descriptivo",
+            "example": "Plantilla por defecto configurada exitosamente"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla configurada",
+            "example": "template_1234567890_abc123def"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Nombre de la plantilla configurada",
+            "example": "Plantilla Informes Excel ONG"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "templateId",
+          "templateName"
+        ]
+      },
+      "SetExcelDefaultTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla a usar por defecto para archivos Excel",
+            "example": "template_1234567890_abc123def"
+          }
+        },
+        "required": [
+          "templateId"
+        ]
+      },
+      "ExcelGetDefaultTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que la operación fue exitosa"
+          },
+          "templateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ID de la plantilla por defecto (null si no hay ninguna configurada)",
+            "example": "template_1234567890_abc123def"
+          },
+          "template": {
+            "description": "Objeto completo de la plantilla (null si no existe)"
+          }
+        },
+        "required": [
+          "success",
+          "templateId"
+        ]
+      },
+      "PDFProcessSuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que el procesamiento fue exitoso"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Nombre del archivo procesado",
+            "example": "informe_impacto_2024.pdf"
+          },
+          "extractedData": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Datos extraídos del PDF usando la plantilla",
+            "example": {
+              "nombreProyecto": "Educación Rural",
+              "beneficiarios": 150,
+              "presupuesto": 50000,
+              "indicadores": [
+                "asistencia",
+                "graduación",
+                "satisfacción"
+              ]
+            }
+          },
+          "templateUsed": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "specific",
+                  "direct",
+                  "default"
+                ],
+                "description": "Origen de la configuración usada"
+              },
+              "templateId": {
+                "type": "string",
+                "description": "ID de la plantilla usada"
+              },
+              "templateName": {
+                "type": "string",
+                "description": "Nombre de la plantilla usada"
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "description": "Información sobre la plantilla usada"
+          }
+        },
+        "required": [
+          "success",
+          "fileName",
+          "extractedData"
+        ],
+        "description": "Respuesta exitosa del procesamiento de archivo PDF"
+      },
+      "PDFDefaultTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que la operación fue exitosa"
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensaje descriptivo",
+            "example": "Plantilla por defecto configurada exitosamente"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla configurada",
+            "example": "template_1234567890_abc123def"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Nombre de la plantilla configurada",
+            "example": "Plantilla Informes PDF ONG"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "templateId",
+          "templateName"
+        ]
+      },
+      "SetPDFDefaultTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla a usar por defecto para archivos PDF",
+            "example": "template_1234567890_abc123def"
+          }
+        },
+        "required": [
+          "templateId"
+        ]
+      },
+      "PDFGetDefaultTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Indica que la operación fue exitosa"
+          },
+          "templateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ID de la plantilla por defecto (null si no hay ninguna configurada)",
+            "example": "template_1234567890_abc123def"
+          },
+          "template": {
+            "description": "Objeto completo de la plantilla (null si no existe)"
+          }
+        },
+        "required": [
+          "success",
+          "templateId"
+        ]
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {
@@ -26,36 +386,34 @@
           "authUrl"
         ]
       },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "example": "Error al procesar la solicitud"
-          },
-          "errorCode": {
-            "type": "string",
-            "example": "TOKEN_EXPIRED"
-          },
-          "details": {
-            "example": []
-          }
-        },
-        "required": [
-          "error"
-        ]
-      },
       "GenericSuccessResponse": {
         "type": "object",
         "properties": {
           "message": {
             "type": "string",
+            "description": "Mensaje de éxito de la operación",
             "example": "Operación exitosa"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email relacionado (cuando aplique)",
+            "example": "filter@example.com"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID de plantilla relacionado (cuando aplique)",
+            "example": "template_1234567890_abc123def"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Nombre de plantilla relacionado (cuando aplique)",
+            "example": "Plantilla Informes ONG"
           }
         },
         "required": [
           "message"
-        ]
+        ],
+        "description": "Respuesta exitosa genérica de la API"
       },
       "SendMailRequest": {
         "type": "object",
@@ -63,28 +421,33 @@
           "to": {
             "type": "string",
             "format": "email",
+            "description": "Dirección de email del destinatario",
             "example": "recipient@example.com"
           },
           "subject": {
             "type": "string",
             "minLength": 1,
-            "example": "Hello from API"
+            "description": "Asunto del correo electrónico",
+            "example": "Informe de Impacto Social - Enero 2024"
           },
           "body": {
             "type": "string",
             "minLength": 1,
-            "example": "This is the email body"
+            "description": "Contenido del correo en texto plano",
+            "example": "Hola, adjunto el informe de impacto social del mes."
           },
           "html": {
             "type": "string",
-            "example": "<h1>Hello</h1><p>This is HTML email</p>"
+            "description": "Contenido del correo en formato HTML (opcional)",
+            "example": "<h1>Informe</h1><p>Adjunto el informe de impacto social.</p>"
           }
         },
         "required": [
           "to",
           "subject",
           "body"
-        ]
+        ],
+        "description": "Solicitud para enviar un correo electrónico a través de Gmail"
       },
       "GmailWebhookNotification": {
         "type": "object",
@@ -124,50 +487,597 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "example": "https://example.com/webhook"
+            "description": "URL donde se reenviarán los correos filtrados",
+            "example": "https://api.tuapp.com/webhooks/gmail"
           }
         },
         "required": [
           "url"
-        ]
+        ],
+        "description": "Configuración del webhook personalizado para recibir correos filtrados"
+      },
+      "WebhookConfigResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL del webhook personalizado configurado",
+            "example": "https://api.tuapp.com/webhooks/gmail"
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "Indica si hay un webhook configurado",
+            "example": true
+          }
+        },
+        "required": [
+          "url",
+          "configured"
+        ],
+        "description": "Configuración actual del webhook personalizado"
+      },
+      "MailFilter": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email del remitente filtrado",
+            "example": "reportes@ong.org"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla de extracción asociada (opcional)",
+            "example": "template_1234567890_abc123def"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "description": "Configuración de un filtro de correo con su plantilla asociada"
       },
       "MailFiltersResponse": {
         "type": "array",
         "items": {
-          "type": "string"
+          "$ref": "#/components/schemas/MailFilter"
         },
+        "description": "Lista de filtros de correo configurados",
         "example": [
-          "filter1@example.com",
-          "filter2@example.com"
+          {
+            "email": "reportes@ong.org",
+            "templateId": "template_123"
+          },
+          {
+            "email": "informes@fundacion.org"
+          },
+          {
+            "email": "impacto@asociacion.org",
+            "templateId": "template_456"
+          }
         ]
       },
-      "AddMailFilterRequest": {
+      "AddMailFilterWithTemplateRequest": {
         "type": "object",
         "properties": {
           "email": {
             "type": "string",
             "minLength": 1,
-            "example": "filter@example.com"
+            "description": "Email del remitente cuyos correos serán procesados",
+            "example": "informes@ong.org"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID de la plantilla de extracción a usar (opcional). Si no se proporciona, se usa la plantilla por defecto si existe.",
+            "example": "template_1234567890_abc123def"
           }
         },
         "required": [
           "email"
-        ]
+        ],
+        "description": "Solicitud para agregar un filtro de correo con plantilla de extracción opcional"
       }
     },
     "parameters": {}
   },
   "paths": {
+    "/excel": {
+      "post": {
+        "tags": [
+          "📊 Excel - Procesamiento"
+        ],
+        "summary": "Procesar archivo Excel",
+        "description": "Procesa un archivo Excel (.xlsx o .xls), lo convierte a Markdown y extrae datos estructurados usando una plantilla. Puedes usar una plantilla específica (templateId), configuración directa (valoresAExtraer), o la plantilla por defecto.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "Archivo Excel a procesar",
+                    "format": "binary"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "description": "ID de la plantilla de extracción (opcional)",
+                    "example": "template_1234567890_abc123def"
+                  },
+                  "valoresAExtraer": {
+                    "type": "string",
+                    "description": "JSON con configuración de extracción (opcional, no usar con templateId)",
+                    "example": "{\"totalBeneficiarios\": {\"descripcion\": \"número total de beneficiarios\", \"tipo\": \"number\"}}"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Archivo procesado exitosamente. Retorna el contenido en Markdown y los datos extraídos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExcelProcessSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error en la solicitud: archivo inválido, plantilla no encontrada, o configuración incorrecta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al procesar el archivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/excel/default-template": {
+      "post": {
+        "tags": [
+          "📊 Excel - Configuración"
+        ],
+        "summary": "Configurar plantilla por defecto para Excel",
+        "description": "Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos Excel sin especificar templateId ni valoresAExtraer.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetExcelDefaultTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto configurada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExcelDefaultTemplateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada. Usa GET /templates para ver las plantillas disponibles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al configurar la plantilla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "📊 Excel - Configuración"
+        ],
+        "summary": "Obtener plantilla por defecto para Excel",
+        "description": "Obtiene la plantilla de extracción configurada por defecto para archivos Excel.",
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto obtenida (puede ser null si no hay ninguna configurada)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExcelGetDefaultTemplateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al obtener la plantilla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pdf": {
+      "post": {
+        "tags": [
+          "📄 PDF - Procesamiento"
+        ],
+        "summary": "Procesar archivo PDF",
+        "description": "Procesa un archivo PDF usando OpenAI Vision API y extrae datos estructurados usando una plantilla. Puedes usar una plantilla específica (templateId), configuración directa (valoresAExtraer), o la plantilla por defecto. Requiere OpenAI API Key configurada.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "Archivo PDF a procesar",
+                    "format": "binary"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "description": "ID de la plantilla de extracción (opcional)",
+                    "example": "template_1234567890_abc123def"
+                  },
+                  "valoresAExtraer": {
+                    "type": "string",
+                    "description": "JSON con configuración de extracción (opcional, no usar con templateId)",
+                    "example": "{\"nombreProyecto\": {\"descripcion\": \"nombre del proyecto en el reporte\", \"tipo\": \"string\"}}"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF procesado exitosamente. Retorna los datos extraídos usando OpenAI Vision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDFProcessSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error en la solicitud: archivo inválido, plantilla no encontrada, configuración incorrecta, o falta configuración de extracción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al procesar el archivo o error con OpenAI API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pdf/default-template": {
+      "post": {
+        "tags": [
+          "📄 PDF - Configuración"
+        ],
+        "summary": "Configurar plantilla por defecto para PDF",
+        "description": "Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos PDF sin especificar templateId ni valoresAExtraer.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPDFDefaultTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto configurada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDFDefaultTemplateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada. Usa GET /templates para ver las plantillas disponibles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al configurar la plantilla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "📄 PDF - Configuración"
+        ],
+        "summary": "Obtener plantilla por defecto para PDF",
+        "description": "Obtiene la plantilla de extracción configurada por defecto para archivos PDF.",
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto obtenida (puede ser null si no hay ninguna configurada)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDFGetDefaultTemplateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno al obtener la plantilla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ],
+                          "description": "Indica que la operación falló"
+                        },
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Tipo de archivo no válido"
+                        },
+                        "hint": {
+                          "type": "string",
+                          "description": "Sugerencia para resolver el error",
+                          "example": "Por favor, sube un archivo PDF (.pdf)"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mail/login": {
       "get": {
         "tags": [
-          "Mail"
+          "📧 Mail - Autenticación"
         ],
         "summary": "Iniciar autenticación OAuth2 con Gmail",
-        "description": "Genera la URL de autenticación para conectar con Gmail",
+        "description": "Genera la URL de autenticación OAuth2 para conectar la aplicación con Gmail. El usuario debe visitar esta URL para autorizar el acceso a su cuenta de Gmail.",
         "responses": {
           "200": {
-            "description": "URL de autenticación generada",
+            "description": "URL de autenticación generada exitosamente",
             "content": {
               "application/json": {
                 "schema": {
@@ -182,10 +1092,10 @@
     "/mail/oauth2callback": {
       "get": {
         "tags": [
-          "Mail"
+          "📧 Mail - Autenticación"
         ],
         "summary": "Callback de OAuth2",
-        "description": "Endpoint de callback para completar la autenticación OAuth2",
+        "description": "Endpoint de callback para completar la autenticación OAuth2 con Gmail. Este endpoint es llamado automáticamente por Google después de que el usuario autoriza la aplicación.",
         "parameters": [
           {
             "schema": {
@@ -200,7 +1110,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Autenticación completada",
+            "description": "Autenticación completada exitosamente. Los tokens han sido guardados.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -210,11 +1120,34 @@
             }
           },
           "400": {
-            "description": "Error en la autenticación",
+            "description": "Error en la autenticación (código inválido o expirado)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
                 }
               }
             }
@@ -225,10 +1158,10 @@
     "/mail": {
       "post": {
         "tags": [
-          "Mail"
+          "📧 Mail - Operaciones"
         ],
         "summary": "Enviar correo electrónico",
-        "description": "Envía un correo electrónico a través de Gmail",
+        "description": "Envía un correo electrónico a través de la cuenta de Gmail autenticada. Soporta texto plano y HTML.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -240,7 +1173,7 @@
         },
         "responses": {
           "200": {
-            "description": "Correo enviado correctamente",
+            "description": "Correo enviado exitosamente",
             "content": {
               "application/json": {
                 "schema": {
@@ -250,11 +1183,67 @@
             }
           },
           "400": {
-            "description": "Datos inválidos o error al enviar",
+            "description": "Datos inválidos o error al enviar el correo",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado. Ejecuta /mail/login primero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
                 }
               }
             }
@@ -265,10 +1254,10 @@
     "/mail/webhook": {
       "post": {
         "tags": [
-          "Mail"
+          "�� Mail - Webhooks"
         ],
         "summary": "Webhook de Gmail/Pub/Sub",
-        "description": "Recibe notificaciones de nuevos emails desde Gmail via Pub/Sub",
+        "description": "Recibe notificaciones push de Gmail via Google Cloud Pub/Sub cuando llegan nuevos correos. Este endpoint procesa automáticamente los correos que coinciden con los filtros configurados, extrae datos usando las plantillas asignadas y los reenvía al webhook personalizado.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -280,7 +1269,7 @@
         },
         "responses": {
           "200": {
-            "description": "Webhook procesado correctamente",
+            "description": "Webhook procesado correctamente. Los correos filtrados han sido procesados.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -290,11 +1279,34 @@
             }
           },
           "400": {
-            "description": "Datos del webhook inválidos",
+            "description": "Datos del webhook inválidos o mal formados",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
                 }
               }
             }
@@ -305,10 +1317,10 @@
     "/mail/custom-webhook": {
       "post": {
         "tags": [
-          "Mail"
+          "�� Mail - Webhooks"
         ],
         "summary": "Configurar webhook personalizado",
-        "description": "Configura la URL del webhook donde se reenviarán los correos filtrados",
+        "description": "Configura la URL del webhook donde se reenviarán los correos que coincidan con los filtros configurados. Los correos serán procesados, se extraerán los datos según la plantilla asignada y se enviarán a esta URL.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -320,7 +1332,7 @@
         },
         "responses": {
           "200": {
-            "description": "Webhook configurado correctamente",
+            "description": "Webhook configurado exitosamente",
             "content": {
               "application/json": {
                 "schema": {
@@ -334,7 +1346,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "�� Mail - Webhooks"
+        ],
+        "summary": "Obtener webhook configurado",
+        "description": "Obtiene la URL del webhook personalizado actualmente configurado para recibir los correos filtrados.",
+        "responses": {
+          "200": {
+            "description": "Configuración del webhook obtenida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookConfigResponse"
                 }
               }
             }
@@ -345,13 +1399,13 @@
     "/mail/filters": {
       "get": {
         "tags": [
-          "Mail Filters"
+          "📧 Mail - Filtros"
         ],
         "summary": "Obtener filtros de correo",
-        "description": "Obtiene la lista de filtros de correo configurados",
+        "description": "Obtiene la lista completa de filtros de correo configurados con sus plantillas asociadas. Los filtros determinan qué correos serán procesados y enviados al webhook personalizado.",
         "responses": {
           "200": {
-            "description": "Lista de filtros",
+            "description": "Lista de filtros obtenida exitosamente",
             "content": {
               "application/json": {
                 "schema": {
@@ -364,22 +1418,22 @@
       },
       "post": {
         "tags": [
-          "Mail Filters"
+          "📧 Mail - Filtros"
         ],
         "summary": "Agregar filtro de correo",
-        "description": "Agrega un nuevo filtro para procesar correos de un remitente específico",
+        "description": "Agrega un nuevo filtro para procesar correos de un remitente específico. Opcionalmente se puede asociar una plantilla de extracción para extraer automáticamente datos estructurados del cuerpo del correo. Si no se proporciona templateId, se usará la plantilla por defecto si existe.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddMailFilterRequest"
+                "$ref": "#/components/schemas/AddMailFilterWithTemplateRequest"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Filtro creado correctamente",
+            "description": "Filtro creado exitosamente",
             "content": {
               "application/json": {
                 "schema": {
@@ -393,7 +1447,63 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada. Usa GET /templates para ver las plantillas disponibles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
                 }
               }
             }
@@ -402,30 +1512,254 @@
       }
     },
     "/mail/filters/{id}": {
-      "delete": {
+      "put": {
         "tags": [
-          "Mail Filters"
+          "📧 Mail - Filtros"
         ],
-        "summary": "Eliminar filtro de correo",
-        "description": "Elimina un filtro de correo existente",
+        "summary": "Actualizar filtro de correo",
+        "description": "Actualiza la plantilla de extracción asociada a un filtro existente. Usa el email del filtro como ID.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "example": "filter@example.com"
+              "description": "Email del filtro a actualizar",
+              "example": "reportes@ong.org"
             },
             "required": true,
+            "description": "Email del filtro a actualizar",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "description": "ID de la nueva plantilla (opcional para remover la plantilla)",
+                    "example": "template_1234567890_abc123def"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtro actualizado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Filtro o plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "📧 Mail - Filtros"
+        ],
+        "summary": "Eliminar filtro de correo",
+        "description": "Elimina un filtro de correo existente. Los correos de este remitente ya no serán procesados ni reenviados.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Email del filtro a eliminar",
+              "example": "reportes@ong.org"
+            },
+            "required": true,
+            "description": "Email del filtro a eliminar",
             "name": "id",
             "in": "path"
           }
         ],
         "responses": {
           "200": {
-            "description": "Filtro eliminado correctamente",
+            "description": "Filtro eliminado exitosamente",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Filtro no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/default-template": {
+      "post": {
+        "tags": [
+          "📧 Mail - Configuración"
+        ],
+        "summary": "Configurar plantilla por defecto",
+        "description": "Configura la plantilla de extracción que se usará automáticamente para filtros que no tengan una plantilla específica asignada. Esto permite configurar un comportamiento por defecto para todos los correos filtrados.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "description": "ID de la plantilla a usar por defecto",
+                    "example": "template_1234567890_abc123def"
+                  }
+                },
+                "required": [
+                  "templateId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto configurada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "Mensaje de error descriptivo",
+                          "example": "Error al procesar la solicitud"
+                        },
+                        "errorCode": {
+                          "type": "string",
+                          "description": "Código de error (cuando aplique)",
+                          "example": "TOKEN_EXPIRED"
+                        },
+                        "details": {
+                          "description": "Detalles adicionales del error",
+                          "example": []
+                        }
+                      },
+                      "description": "Respuesta de error estándar de la API"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "📧 Mail - Configuración"
+        ],
+        "summary": "Obtener plantilla por defecto",
+        "description": "Obtiene la plantilla de extracción configurada por defecto. Esta plantilla se usa para filtros que no tienen una plantilla específica asignada.",
+        "responses": {
+          "200": {
+            "description": "Plantilla por defecto obtenida (puede ser null si no hay ninguna configurada)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "templateId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ID de la plantilla por defecto",
+                      "example": "template_1234567890_abc123def"
+                    },
+                    "template": {
+                      "description": "Objeto completo de la plantilla (null si no existe)"
+                    }
+                  },
+                  "required": [
+                    "templateId"
+                  ]
                 }
               }
             }
