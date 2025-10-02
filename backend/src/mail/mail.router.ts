@@ -7,7 +7,10 @@ import {
   setCustomWebhook,
   getMailFiltersHandler,
   addMailFilterHandler,
+  updateMailFilterHandler,
   deleteMailFilterHandler,
+  setDefaultTemplateHandler,
+  getDefaultTemplateHandler,
 } from './mail.controller';
 import {
   loginRoute,
@@ -17,7 +20,10 @@ import {
   setCustomWebhookRoute,
   getMailFiltersRoute,
   addMailFilterRoute,
+  updateMailFilterRoute,
   deleteMailFilterRoute,
+  setDefaultTemplateRoute,
+  getDefaultTemplateRoute,
 } from './mail.routes';
 
 const mailRouter = new OpenAPIHono();
@@ -34,6 +40,11 @@ mailRouter.openapi(setCustomWebhookRoute, setCustomWebhook);
 // Mail filters
 mailRouter.openapi(getMailFiltersRoute, getMailFiltersHandler);
 mailRouter.openapi(addMailFilterRoute, addMailFilterHandler);
+mailRouter.openapi(updateMailFilterRoute, updateMailFilterHandler);
 mailRouter.openapi(deleteMailFilterRoute, deleteMailFilterHandler);
+
+// Default template
+mailRouter.openapi(setDefaultTemplateRoute, setDefaultTemplateHandler);
+mailRouter.openapi(getDefaultTemplateRoute, getDefaultTemplateHandler);
 
 export { mailRouter };

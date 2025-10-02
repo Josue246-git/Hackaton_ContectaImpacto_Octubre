@@ -212,3 +212,35 @@ Content-Disposition: form-data; name="valoresAExtraer"
   }
 }
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
+### PLANTILLA POR DEFECTO PARA EXCEL
+###
+
+### Configurar plantilla por defecto para Excel
+### Primero crea una plantilla en /templates, luego usa su ID aquí
+POST http://localhost:3000/excel/default-template
+Content-Type: application/json
+
+{
+  "templateId": "template_1234567890_abc123def"
+}
+
+### Obtener plantilla por defecto configurada
+GET http://localhost:3000/excel/default-template
+
+### EJEMPLO 7: Procesar Excel sin especificar templateId ni valoresAExtraer
+### Usará la plantilla por defecto si está configurada
+POST http://localhost:3000/excel
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../test_files/test.xlsx
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### NOTA: La respuesta incluirá el campo "templateUsed" que indica:
+### - source: "specific" (templateId proporcionado), "direct" (valoresAExtraer), o "default" (plantilla por defecto)
+### - templateId y templateName si se usó una plantilla

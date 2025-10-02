@@ -1,0 +1,300 @@
+### PROCESAMIENTO DE PDFs CON OPENAI VISION API
+### Soporta PDFs con texto, imágenes, fotos de reportes, gráficos e indicadores
+
+###
+### PASO 1: CREAR PLANTILLAS PARA DIFERENTES TIPOS DE REPORTES
+###
+
+### Plantilla para Reportes de Proyectos con Indicadores
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Reporte de Proyecto con Indicadores",
+  "descripcion": "Extrae datos de PDFs con reportes de proyectos que contienen tablas, gráficos e indicadores",
+  "configuracion": {
+    "nombreProyecto": {
+      "descripcion": "Nombre del proyecto mencionado en el reporte",
+      "tipo": "string"
+    },
+    "periodo": {
+      "descripcion": "Periodo del reporte (mes, trimestre, año)",
+      "tipo": "string"
+    },
+    "indicadores": {
+      "descripcion": "Array con todos los indicadores clave. Cada objeto debe tener: nombre, meta, resultado, cumplimiento, unidad",
+      "tipo": "array",
+      "ejemplo": "[{\"nombre\": \"Beneficiarios atendidos\", \"meta\": 1000, \"resultado\": 1200, \"cumplimiento\": \"120%\", \"unidad\": \"personas\"}]"
+    },
+    "presupuesto": {
+      "descripcion": "Objeto con información presupuestaria: asignado, ejecutado, porcentaje",
+      "tipo": "object",
+      "ejemplo": "{\"asignado\": 100000, \"ejecutado\": 85000, \"porcentaje\": \"85%\"}"
+    },
+    "hallazgosPrincipales": {
+      "descripcion": "Array con los principales hallazgos o logros mencionados en el reporte",
+      "tipo": "array",
+      "ejemplo": "[\"Se superó la meta de beneficiarios\", \"Reducción de costos del 15%\"]"
+    },
+    "recomendaciones": {
+      "descripcion": "Array con las recomendaciones del reporte",
+      "tipo": "array"
+    },
+    "responsable": {
+      "descripcion": "Nombre del responsable del proyecto",
+      "tipo": "string"
+    }
+  }
+}
+
+@templateId = template_1759400065029_om7s006em
+
+### Plantilla para PDFs con Fotos de Indicadores/Dashboards
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Foto de Dashboard o Indicadores",
+  "descripcion": "Extrae datos de PDFs que contienen fotos o capturas de pantalla de dashboards con indicadores",
+  "configuracion": {
+    "indicadoresVisibles": {
+      "descripcion": "Array con todos los indicadores visibles en la imagen. Cada objeto: nombre, valor, unidad, tendencia (si es visible)",
+      "tipo": "array",
+      "ejemplo": "[{\"nombre\": \"Ventas\", \"valor\": 150000, \"unidad\": \"USD\", \"tendencia\": \"aumentó 10%\"}]"
+    },
+    "graficos": {
+      "descripcion": "Array describiendo los gráficos visibles: tipo de gráfico, título, datos principales",
+      "tipo": "array",
+      "ejemplo": "[{\"tipo\": \"barras\", \"titulo\": \"Ventas por mes\", \"datos\": \"Enero: 50k, Febrero: 60k, Marzo: 70k\"}]"
+    },
+    "periodo": {
+      "descripcion": "Periodo o fecha visible en el dashboard",
+      "tipo": "string"
+    },
+    "calidadImagen": {
+      "descripcion": "Evaluación de la calidad de la imagen: excelente, buena, regular, baja",
+      "tipo": "string"
+    }
+  }
+}
+
+### Plantilla para Informes Financieros
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Informe Financiero",
+  "descripcion": "Extrae datos de PDFs con informes financieros, estados de cuenta, balances",
+  "configuracion": {
+    "tipoInforme": {
+      "descripcion": "Tipo de informe financiero: balance general, estado de resultados, flujo de caja, etc.",
+      "tipo": "string"
+    },
+    "periodo": {
+      "descripcion": "Periodo del informe",
+      "tipo": "string"
+    },
+    "ingresos": {
+      "descripcion": "Ingresos totales o por categoría (objeto con categorías y montos)",
+      "tipo": "object"
+    },
+    "gastos": {
+      "descripcion": "Gastos totales o por categoría (objeto con categorías y montos)",
+      "tipo": "object"
+    },
+    "utilidadNeta": {
+      "descripcion": "Utilidad o pérdida neta del periodo",
+      "tipo": "number"
+    },
+    "tablas": {
+      "descripcion": "Array con las tablas del informe. Cada tabla debe tener: titulo, datos (array de objetos)",
+      "tipo": "array"
+    }
+  }
+}
+
+###
+### PASO 2: CONFIGURAR PLANTILLA POR DEFECTO
+###
+
+### Configurar plantilla por defecto para PDF
+POST http://localhost:3000/pdf/default-template
+Content-Type: application/json
+
+{
+  "templateId": "template_1759400065029_om7s006em"
+}
+
+### Obtener plantilla por defecto configurada
+GET http://localhost:3000/pdf/default-template
+
+###
+### PASO 3: PROCESAR PDFs CON DIFERENTES MÉTODOS
+###
+
+### EJEMPLO 1: Procesar PDF con templateId específico
+POST http://localhost:3000/pdf
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="reporte-proyecto.pdf"
+Content-Type: application/pdf
+
+< ../test_files/reporte-proyecto.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="templateId"
+
+template_1234567890_abc123def
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 2: Procesar PDF con valoresAExtraer directos
+POST http://localhost:3000/pdf
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.pdf"
+Content-Type: application/pdf
+
+< ../test_files/test.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "titulo": {
+    "descripcion": "Título del dashboard o reporte visible en la imagen",
+    "tipo": "string"
+  },
+  "metricas": {
+    "descripcion": "Array con todas las métricas visibles en el PDF. Cada objeto: nombre, valor, unidad",
+    "tipo": "array",
+    "ejemplo": "[{\"nombre\": \"Total Ventas\", \"valor\": 250000, \"unidad\": \"USD\"}]"
+  },
+  "fecha": {
+    "descripcion": "Fecha o periodo visible en el documento",
+    "tipo": "string"
+  },
+  "alertas": {
+    "descripcion": "Alertas o warnings visibles en el dashboard (si existen)",
+    "tipo": "array"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 3: Procesar PDF usando plantilla por defecto
+### (No se especifica templateId ni valoresAExtraer)
+POST http://localhost:3000/pdf
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test.pdf"
+Content-Type: application/pdf
+
+< ../test_files/test.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### EJEMPLO 4: Procesar PDF con foto de indicadores (baja calidad)
+POST http://localhost:3000/pdf
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="foto-indicadores.pdf"
+Content-Type: application/pdf
+
+< ../test_files/foto-indicadores.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="valoresAExtraer"
+
+{
+  "indicadores": {
+    "descripcion": "Extrae todos los indicadores visibles en la foto, incluso si la calidad es baja. Si no son legibles, indica null",
+    "tipo": "array"
+  },
+  "calidadImagen": {
+    "descripcion": "Evalúa la calidad de la foto: excelente, buena, regular, baja, ilegible",
+    "tipo": "string"
+  },
+  "advertencias": {
+    "descripcion": "Si la imagen tiene baja calidad o partes ilegibles, describe qué no se pudo leer",
+    "tipo": "string"
+  }
+}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
+### RESPUESTAS ESPERADAS
+###
+
+### Respuesta exitosa:
+# {
+#   "success": true,
+#   "fileName": "reporte-proyecto.pdf",
+#   "extractedData": {
+#     "nombreProyecto": "Nutrición Infantil",
+#     "periodo": "Septiembre 2025",
+#     "indicadores": [
+#       {
+#         "nombre": "Niños atendidos",
+#         "meta": 300,
+#         "resultado": 350,
+#         "cumplimiento": "117%",
+#         "unidad": "niños"
+#       }
+#     ],
+#     ...
+#   },
+#   "templateUsed": {
+#     "source": "specific",
+#     "templateId": "template_123",
+#     "templateName": "Reporte de Proyecto"
+#   }
+# }
+
+### Respuesta con advertencia de calidad de imagen:
+# {
+#   "success": true,
+#   "fileName": "foto-dashboard.pdf",
+#   "extractedData": {
+#     "indicadores": [...],
+#     "_imageQualityWarning": "Las imágenes en el PDF tienen baja calidad y algunos datos pueden ser imprecisos"
+#   },
+#   "templateUsed": {...}
+# }
+
+### Respuesta de error (contenido no apropiado):
+# {
+#   "success": false,
+#   "fileName": "documento.pdf",
+#   "extractedData": null,
+#   "error": "El PDF no contiene la información solicitada"
+# }
+
+###
+### NOTAS IMPORTANTES
+###
+
+# 1. VISIÓN COMPLETA: OpenAI Vision API puede leer:
+#    - Texto normal del PDF
+#    - Texto en imágenes (OCR automático)
+#    - Gráficos y valores numéricos visibles
+#    - Tablas en formato imagen
+#    - Fotos de reportes o dashboards
+
+# 2. CALIDAD DE IMAGEN:
+#    - Si las imágenes son borrosas o pixeladas, el sistema lo indicará
+#    - El campo "_imageQualityWarning" aparecerá si hay problemas de calidad
+#    - Algunos valores pueden ser null si no son legibles
+
+# 3. TIPOS DE PDF SOPORTADOS:
+#    - PDFs nativos (texto seleccionable)
+#    - PDFs escaneados (requiere OCR)
+#    - PDFs con fotos o capturas de pantalla
+#    - PDFs mixtos (texto + imágenes)
+
+# 4. PLANTILLA POR DEFECTO:
+#    - Si no especificas templateId ni valoresAExtraer
+#    - El sistema usará la plantilla por defecto configurada
+#    - Útil para automatizar el procesamiento de PDFs del mismo tipo
+
+# 5. RESPUESTA templateUsed:
+#    - source: "specific" (templateId), "direct" (valoresAExtraer), "default" (plantilla por defecto)
+#    - templateId y templateName cuando se usa una plantilla

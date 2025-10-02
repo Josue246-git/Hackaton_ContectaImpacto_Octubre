@@ -1,9 +1,9 @@
 import { writeFile, readFile } from 'fs/promises'
 import { join } from 'path'
-import type { OAuthTokens, OAuthCredentials, WatchState } from './mail.model'
+import type { OAuthTokens, OAuthCredentials, WatchState, MailFilter } from './mail.model'
 
 // Re-export types for backward compatibility
-export type { OAuthTokens, OAuthCredentials, WatchState }
+export type { OAuthTokens, OAuthCredentials, WatchState, MailFilter }
 
 const STORAGE_DIR = join(__dirname, '../../data')
 
@@ -56,26 +56,61 @@ export async function loadLastKnownHistoryId(): Promise<string | null> {
 }
 
 const FILTERS_FILENAME = 'mail-filters.json'
+const DEFAULT_TEMPLATE_FILENAME = 'default-template.json'
 
-export async function getMailFilters(): Promise<string[]> {
-    const filters = await loadJson<string[]>(FILTERS_FILENAME);
+export async function getMailFilters(): Promise<MailFilter[]> {
+    const filters = await loadJson<MailFilter[]>(FILTERS_FILENAME);
     return filters || [];
 }
 
-export async function saveMailFilters(filters: string[]) {
+export async function saveMailFilters(filters: MailFilter[]) {
     await saveJson(FILTERS_FILENAME, filters);
     console.log('Filtros de correo guardados');
 }
 
-export async function addMailFilter(email: string) {
+export async function addMailFilter(email: string, templateId?: string) {
     const existingFilters = await getMailFilters();
-    if (existingFilters.find((filter: any) => filter === email)) {
+    if (existingFilters.find((filter) => filter.email === email)) {
         console.log('El filtro ya existe:', email);
         return;
     }
-    existingFilters.push(email);
+    const newFilter: MailFilter = { email };
+    if (templateId) {
+        newFilter.templateId = templateId;
+    }
+    existingFilters.push(newFilter);
     await saveMailFilters(existingFilters);
     console.log('Filtro de correo agregado');
+}
+
+export async function updateMailFilter(email: string, templateId?: string) {
+    const existingFilters = await getMailFilters();
+    const filterIndex = existingFilters.findIndex((filter) => filter.email === email);
+
+    if (filterIndex === -1) {
+        throw new Error(`Filtro con email ${email} no encontrado`);
+    }
+
+    existingFilters[filterIndex] = { email, ...(templateId && { templateId }) };
+    await saveMailFilters(existingFilters);
+    console.log('Filtro de correo actualizado');
+}
+
+export async function removeMailFilter(email: string) {
+    const existingFilters = await getMailFilters();
+    const updatedFilters = existingFilters.filter((filter) => filter.email !== email);
+    await saveMailFilters(updatedFilters);
+    console.log('Filtro de correo eliminado');
+}
+
+// Default template management
+export async function saveDefaultTemplateId(templateId: string): Promise<void> {
+    await saveJson(DEFAULT_TEMPLATE_FILENAME, { templateId });
+}
+
+export async function getDefaultTemplateId(): Promise<string | null> {
+    const data = await loadJson<{ templateId: string }>(DEFAULT_TEMPLATE_FILENAME);
+    return data?.templateId || null;
 }
 
 // OAuth tokens storage (guardado en raíz del proyecto)

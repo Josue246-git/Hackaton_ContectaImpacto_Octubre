@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { processExcelFile } from "./excel";
-import { procesarTexto, type ConfiguracionExtraccion } from "./extraccion";
-import { TemplateStorage } from "./templates.storage";
+import { procesarTexto, type ConfiguracionExtraccion } from "../extraction/extraccion";
+import { TemplateStorage } from "../extraction/templates.storage";
+import { getExcelDefaultTemplateId, saveExcelDefaultTemplateId } from "./excel.storage";
 
 const excelRouter = new Hono()
 
@@ -30,8 +31,9 @@ excelRouter.post('/', async (c) => {
       }, 400);
     }
 
-    // Determinar la configuración a usar: templateId o valoresAExtraer
+    // Determinar la configuración a usar: templateId, valoresAExtraer, o plantilla por defecto
     let valoresObj: ConfiguracionExtraccion = {};
+    let usedTemplateInfo: { source: string; templateId?: string; templateName?: string } | null = null;
 
     if (templateId && valoresAExtraer) {
       return c.json({
@@ -41,7 +43,7 @@ excelRouter.post('/', async (c) => {
     }
 
     if (templateId) {
-      // Usar plantilla guardada
+      // Usar plantilla específica
       const templateIdStr = typeof templateId === 'string' ? templateId : String(templateId);
       const template = TemplateStorage.getById(templateIdStr);
 
@@ -53,6 +55,7 @@ excelRouter.post('/', async (c) => {
       }
 
       valoresObj = template.configuracion;
+      usedTemplateInfo = { source: 'specific', templateId: template.id, templateName: template.nombre };
     } else if (valoresAExtraer) {
       // Usar configuración directa
       try {
@@ -75,10 +78,21 @@ excelRouter.post('/', async (c) => {
             }
           }, 400);
         }
+        usedTemplateInfo = { source: 'direct' };
       } catch (error) {
         return c.json({
           error: 'Formato inválido para valoresAExtraer. Debe ser un objeto JSON válido'
         }, 400);
+      }
+    } else {
+      // Intentar usar plantilla por defecto
+      const defaultTemplateId = await getExcelDefaultTemplateId();
+      if (defaultTemplateId) {
+        const template = TemplateStorage.getById(defaultTemplateId);
+        if (template) {
+          valoresObj = template.configuracion;
+          usedTemplateInfo = { source: 'default', templateId: template.id, templateName: template.nombre };
+        }
       }
     }
 
@@ -99,6 +113,7 @@ excelRouter.post('/', async (c) => {
       totalSheets: result.sheets.length,
       markdown: md,
       extractedData: extractedData,
+      templateUsed: usedTemplateInfo,
       sheets: result.sheets.map(sheet => ({
         name: sheet.sheetName,
         headers: sheet.headers,
@@ -113,5 +128,81 @@ excelRouter.post('/', async (c) => {
     }, 500);
   }
 })
+
+// Configurar plantilla por defecto para Excel
+excelRouter.post('/default-template', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { templateId } = body;
+
+    if (!templateId || typeof templateId !== 'string') {
+      return c.json({
+        error: 'El campo templateId es requerido y debe ser un string'
+      }, 400);
+    }
+
+    // Validar que la plantilla existe
+    const template = TemplateStorage.getById(templateId);
+    if (!template) {
+      return c.json({
+        error: `Plantilla con ID '${templateId}' no encontrada`,
+        hint: 'Usa GET /templates para listar las plantillas disponibles'
+      }, 404);
+    }
+
+    await saveExcelDefaultTemplateId(templateId);
+    return c.json({
+      success: true,
+      message: 'Plantilla por defecto para Excel configurada',
+      templateId,
+      templateName: template.nombre
+    }, 200);
+  } catch (error) {
+    console.error('Error setting default template:', error);
+    return c.json({
+      error: 'Error al configurar plantilla por defecto',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, 500);
+  }
+});
+
+// Obtener plantilla por defecto para Excel
+excelRouter.get('/default-template', async (c) => {
+  try {
+    const templateId = await getExcelDefaultTemplateId();
+
+    if (!templateId) {
+      return c.json({
+        success: true,
+        message: 'No hay plantilla por defecto configurada para Excel',
+        templateId: null,
+        template: null
+      }, 200);
+    }
+
+    const template = TemplateStorage.getById(templateId);
+
+    if (!template) {
+      return c.json({
+        success: false,
+        message: 'La plantilla por defecto configurada ya no existe',
+        templateId: null,
+        template: null
+      }, 200);
+    }
+
+    return c.json({
+      success: true,
+      templateId,
+      template
+    }, 200);
+  } catch (error) {
+    console.error('Error getting default template:', error);
+    return c.json({
+      error: 'Error al obtener plantilla por defecto',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, 500);
+  }
+});
 
 export { excelRouter };

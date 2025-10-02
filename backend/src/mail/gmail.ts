@@ -87,12 +87,33 @@ export async function getToken() {
     throw new CustomError('No se encontraron tokens, por favor autenticar primero', 'TOKEN_NOT_FOUND');
   }
 
-  if (tokens.expiry_date && tokens.expiry_date < Date.now()) {
-    throw new CustomError('El token ha expirado, por favor autenticar nuevamente', 'TOKEN_EXPIRED');
-  }
-
   const authInstance = await getAuth();
   authInstance.setCredentials(tokens);
+
+  // Si el token ha expirado, intentar renovarlo automáticamente
+  if (tokens.expiry_date && tokens.expiry_date < Date.now()) {
+    console.log('⏰ Token expirado, renovando automáticamente...');
+
+    if (!tokens.refresh_token) {
+      throw new CustomError('No hay refresh_token disponible. Por favor, autenticate nuevamente', 'NO_REFRESH_TOKEN');
+    }
+
+    try {
+      // Renovar el token usando el refresh_token
+      const { credentials } = await authInstance.refreshAccessToken();
+      console.log('✅ Token renovado exitosamente');
+
+      // Guardar los nuevos tokens
+      const sanitizedTokens = sanitizeCredentials(credentials) as OAuthTokens;
+      await updateTokens(sanitizedTokens);
+
+      return sanitizedTokens;
+    } catch (error) {
+      console.error('❌ Error al renovar el token:', error);
+      throw new CustomError('Error al renovar el token. Por favor, autenticate nuevamente', 'TOKEN_REFRESH_ERROR');
+    }
+  }
+
   return tokens;
 }
 

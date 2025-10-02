@@ -1,0 +1,177 @@
+### FLUJO COMPLETO: Configurar filtros de correo con extracción automática
+
+### PASO 1: Crear una plantilla para extraer datos de correos
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Extracción de Solicitudes",
+  "descripcion": "Plantilla para extraer información de correos de solicitudes",
+  "configuracion": {
+    "nombreSolicitante": {
+      "descripcion": "Nombre completo de la persona que envía la solicitud",
+      "tipo": "string"
+    },
+    "tipoSolicitud": {
+      "descripcion": "Tipo de solicitud (información, servicio, queja, etc.)",
+      "tipo": "string"
+    },
+    "numeroReferencia": {
+      "descripcion": "Número de referencia o ticket si existe",
+      "tipo": "string"
+    },
+    "descripcionProblema": {
+      "descripcion": "Descripción detallada del problema o solicitud",
+      "tipo": "string"
+    },
+    "urgencia": {
+      "descripcion": "Nivel de urgencia (alta, media, baja)",
+      "tipo": "string"
+    }
+  }
+}
+
+### PASO 2: Copiar el ID de la plantilla del response anterior
+### Ejemplo: template_1234567890_abc123def
+
+### PASO 3: Agregar filtro de correo CON plantilla específica
+POST http://localhost:3000/mail/filters
+Content-Type: application/json
+
+{
+  "email": "soporte@example.com",
+  "templateId": "template_1234567890_abc123def"
+}
+
+### PASO 4: Agregar otro filtro SIN plantilla (usará plantilla por defecto si está configurada)
+POST http://localhost:3000/mail/filters
+Content-Type: application/json
+
+{
+  "email": "ventas@example.com"
+}
+
+### PASO 5: Configurar plantilla por defecto (para filtros sin plantilla específica)
+POST http://localhost:3000/mail/default-template
+Content-Type: application/json
+
+{
+  "templateId": "template_1234567890_abc123def"
+}
+
+### PASO 6: Ver plantilla por defecto configurada
+GET http://localhost:3000/mail/default-template
+
+### PASO 7: Listar todos los filtros
+GET http://localhost:3000/mail/filters
+
+### PASO 8: Actualizar plantilla de un filtro existente
+PUT http://localhost:3000/mail/filters/soporte@example.com
+Content-Type: application/json
+
+{
+  "templateId": "template_OTRO_ID_abc123def"
+}
+
+### PASO 9: Eliminar filtro
+DELETE http://localhost:3000/mail/filters/ventas@example.com
+
+###
+### EJEMPLOS ADICIONALES
+###
+
+### Crear plantilla para correos de facturas
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Extracción de Facturas",
+  "descripcion": "Plantilla para extraer datos de correos con facturas",
+  "configuracion": {
+    "numeroFactura": {
+      "descripcion": "Número de la factura",
+      "tipo": "string",
+      "ejemplo": "FAC-2025-001"
+    },
+    "fecha": {
+      "descripcion": "Fecha de emisión de la factura",
+      "tipo": "string"
+    },
+    "monto": {
+      "descripcion": "Monto total de la factura (solo el número)",
+      "tipo": "number"
+    },
+    "cliente": {
+      "descripcion": "Nombre del cliente",
+      "tipo": "string"
+    },
+    "items": {
+      "descripcion": "Array con los items de la factura. Cada item debe tener: descripcion, cantidad, precioUnitario",
+      "tipo": "array",
+      "ejemplo": "[{\"descripcion\": \"Producto A\", \"cantidad\": 2, \"precioUnitario\": 50}]"
+    },
+    "estaPagada": {
+      "descripcion": "Boolean indicando si la factura está pagada",
+      "tipo": "boolean"
+    }
+  }
+}
+
+### Agregar filtro para facturas con su plantilla
+POST http://localhost:3000/mail/filters
+Content-Type: application/json
+
+{
+  "email": "facturas@empresa.com",
+  "templateId": "COPIAR_ID_DE_PLANTILLA_FACTURAS"
+}
+
+### Crear plantilla para notificaciones simples
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Notificación Simple",
+  "descripcion": "Extrae información básica de notificaciones",
+  "configuracion": {
+    "asunto": {
+      "descripcion": "Asunto principal de la notificación",
+      "tipo": "string"
+    },
+    "accion": {
+      "descripcion": "Acción que debe tomarse si aplica",
+      "tipo": "string"
+    },
+    "fechaLimite": {
+      "descripcion": "Fecha límite si existe en el correo",
+      "tipo": "string"
+    }
+  }
+}
+
+###
+### CÓMO FUNCIONA EL WEBHOOK
+###
+
+# Cuando llega un correo:
+# 1. El sistema busca si el remitente coincide con algún filtro
+# 2. Si coincide, busca si el filtro tiene templateId
+#    - Si tiene templateId: usa esa plantilla específica
+#    - Si NO tiene templateId: usa la plantilla por defecto (si existe)
+# 3. Extrae los datos del cuerpo del correo usando la plantilla
+# 4. Envía al webhook personalizado un payload con:
+#    {
+#      "from": "remitente@example.com",
+#      "subject": "Asunto del correo",
+#      "body": "Cuerpo completo del correo...",
+#      "extractedData": {
+#        "nombreSolicitante": "Juan Pérez",
+#        "tipoSolicitud": "información",
+#        "numeroReferencia": "TKT-12345",
+#        "descripcionProblema": "...",
+#        "urgencia": "alta"
+#      }
+#    }
+
+### IMPORTANTE: Los datos extraídos estarán en el campo "extractedData"
+### Si no hay plantilla configurada, extractedData será null

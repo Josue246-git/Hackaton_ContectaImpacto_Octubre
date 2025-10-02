@@ -1,11 +1,13 @@
 import { Context } from 'hono'
 import { getAuth, CustomError, getAuthUrl, saveToken, sendMail } from './gmail'
 import { google } from 'googleapis'
-import { saveWebhookUrl, getWebhookUrl, saveLastKnownHistoryId, loadLastKnownHistoryId, getMailFilters } from './mail.storage'
+import { saveWebhookUrl, getWebhookUrl, saveLastKnownHistoryId, loadLastKnownHistoryId, getMailFilters, getDefaultTemplateId } from './mail.storage'
 import {
   GmailWebhookDataSchema,
   CustomWebhookPayloadSchema
 } from './mail.model'
+import { TemplateStorage } from '../extraction/templates.storage'
+import { procesarTexto } from '../extraction/extraccion'
 
 /**
  * Busca recursivamente el cuerpo de un mensaje (texto plano o HTML) en el payload de un correo.
@@ -149,28 +151,60 @@ export async function webhook(c: any) {
 
             const filtros = await getMailFilters()
             console.log(`🔎 Filtros activos:`, filtros)
-            
-            const isMatch = filtros.some(filter => fromEmail.includes(filter))
-            console.log(`🎯 ¿Coincide con filtros?: ${isMatch}`)
 
-            if (isMatch) {
+            const matchedFilter = filtros.find(filter => fromEmail.includes(filter.email))
+            console.log(`🎯 ¿Coincide con filtros?: ${!!matchedFilter}`)
+
+            if (matchedFilter) {
               const subject = fullMsg.data.payload?.headers?.find(h => h.name === 'Subject')?.value
               console.log(`📝 Asunto: ${subject}`)
-              
+
               const body = await getMessageBody(gmail, 'me', msg.message.id!, fullMsg.data.payload)
               console.log(`📄 Cuerpo extraído (${body?.length || 0} caracteres)`)
 
               const customWebhookUrl = await getWebhookUrl()
               console.log(`🌐 Webhook personalizado configurado: ${customWebhookUrl || 'NO CONFIGURADO'}`)
-              
+
               if (customWebhookUrl) {
                 try {
+                  // Determinar qué plantilla usar
+                  let templateToUse = null
+
+                  if (matchedFilter.templateId) {
+                    // Usar plantilla específica del filtro
+                    templateToUse = TemplateStorage.getById(matchedFilter.templateId)
+                    console.log(`📋 Usando plantilla específica del filtro: ${matchedFilter.templateId}`)
+                  } else {
+                    // Usar plantilla por defecto si existe
+                    const defaultTemplateId = await getDefaultTemplateId()
+                    if (defaultTemplateId) {
+                      templateToUse = TemplateStorage.getById(defaultTemplateId)
+                      console.log(`📋 Usando plantilla por defecto: ${defaultTemplateId}`)
+                    }
+                  }
+
+                  // Extraer datos si hay plantilla configurada
+                  let extractedData = null
+                  if (templateToUse && body) {
+                    console.log(`🔍 Extrayendo datos con plantilla: ${templateToUse.nombre}`)
+                    try {
+                      extractedData = await procesarTexto(body, templateToUse.configuracion)
+                      console.log(`✅ Datos extraídos:`, extractedData)
+                    } catch (error) {
+                      console.error('❌ Error al extraer datos:', error)
+                    }
+                  } else {
+                    console.log('ℹ️ No hay plantilla configurada para este filtro. Se enviará sin extracción de datos.')
+                  }
+
                   const payload = CustomWebhookPayloadSchema.parse({
                     from: fromEmail,
                     subject: subject,
-                    body: body
+                    body: body,
+                    extractedData: extractedData
                   })
                   console.log(`📤 Enviando payload al webhook personalizado...`)
+                  console.log(`📊 extractedData:`, JSON.stringify(extractedData, null, 2))
 
                   const response = await fetch(customWebhookUrl, {
                     method: 'POST',
@@ -240,9 +274,18 @@ export async function getMailFiltersHandler(c: any) {
 
 export async function addMailFilterHandler(c: any) {
   try {
-    const { email } = c.req.valid('json')
-    await import('./mail.storage').then(({ addMailFilter }) => addMailFilter(email))
-    return c.json({ message: 'Filtro de correo creado' }, 200)
+    const { email, templateId } = c.req.valid('json')
+
+    // Validar que la plantilla existe si se proporciona
+    if (templateId) {
+      const template = TemplateStorage.getById(templateId)
+      if (!template) {
+        return c.json({ error: `Plantilla con ID '${templateId}' no encontrada` }, 404)
+      }
+    }
+
+    await import('./mail.storage').then(({ addMailFilter }) => addMailFilter(email, templateId))
+    return c.json({ message: 'Filtro de correo creado', email, templateId }, 200)
   } catch (error) {
     if (error instanceof CustomError) {
       return c.json({ error: error.message, errorCode: error.errorCode }, 400)
@@ -253,15 +296,70 @@ export async function addMailFilterHandler(c: any) {
 
 export async function deleteMailFilterHandler(c: any) {
   try {
-    const id = c.req.param('id').replace(/"/g, '')
-    const filters = await getMailFilters()
-    const updatedFilters = filters.filter((filter) => filter !== id)
-    await import('./mail.storage').then(({ saveMailFilters }) => saveMailFilters(updatedFilters))
-    return c.json({ message: `Filtro ${id} eliminado` }, 200)
+    const email = c.req.param('id').replace(/"/g, '')
+    await import('./mail.storage').then(({ removeMailFilter }) => removeMailFilter(email))
+    return c.json({ message: `Filtro ${email} eliminado` }, 200)
   } catch (error) {
     if (error instanceof CustomError) {
       return c.json({ error: error.message, errorCode: error.errorCode }, 400)
     }
     return c.json({ error: 'Error al eliminar el filtro' }, 400)
+  }
+}
+
+export async function updateMailFilterHandler(c: any) {
+  try {
+    const email = c.req.param('id').replace(/"/g, '')
+    const { templateId } = c.req.valid('json')
+
+    // Validar que la plantilla existe si se proporciona
+    if (templateId) {
+      const template = TemplateStorage.getById(templateId)
+      if (!template) {
+        return c.json({ error: `Plantilla con ID '${templateId}' no encontrada` }, 404)
+      }
+    }
+
+    await import('./mail.storage').then(({ updateMailFilter }) => updateMailFilter(email, templateId))
+    return c.json({ message: `Filtro ${email} actualizado`, email, templateId }, 200)
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return c.json({ error: error.message, errorCode: error.errorCode }, 400)
+    }
+    return c.json({ error: 'Error al actualizar el filtro', details: error instanceof Error ? error.message : 'Unknown' }, 400)
+  }
+}
+
+export async function setDefaultTemplateHandler(c: any) {
+  try {
+    const { templateId } = c.req.valid('json')
+
+    // Validar que la plantilla existe
+    const template = TemplateStorage.getById(templateId)
+    if (!template) {
+      return c.json({ error: `Plantilla con ID '${templateId}' no encontrada` }, 404)
+    }
+
+    await import('./mail.storage').then(({ saveDefaultTemplateId }) => saveDefaultTemplateId(templateId))
+    return c.json({ message: 'Plantilla por defecto configurada', templateId, templateName: template.nombre }, 200)
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return c.json({ error: error.message, errorCode: error.errorCode }, 400)
+    }
+    return c.json({ error: 'Error al configurar plantilla por defecto' }, 400)
+  }
+}
+
+export async function getDefaultTemplateHandler(c: any) {
+  try {
+    const templateId = await getDefaultTemplateId()
+    if (!templateId) {
+      return c.json({ message: 'No hay plantilla por defecto configurada', templateId: null }, 200)
+    }
+
+    const template = TemplateStorage.getById(templateId)
+    return c.json({ templateId, template }, 200)
+  } catch (error) {
+    return c.json({ error: 'Error al obtener plantilla por defecto' }, 500)
   }
 }

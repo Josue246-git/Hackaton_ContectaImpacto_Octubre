@@ -114,6 +114,9 @@ export const CustomWebhookPayloadSchema = z.object({
   from: z.string().openapi({ example: 'sender@example.com' }),
   subject: z.string().optional().openapi({ example: 'Email Subject' }),
   body: z.string().nullable().openapi({ example: 'Email body content' }),
+  extractedData: z.record(z.any()).nullable().openapi({
+    example: { nombre: 'Juan Pérez', edad: 30, email: 'juan@example.com' }
+  }),
 }).openapi('CustomWebhookPayload');
 
 export type CustomWebhookPayload = z.infer<typeof CustomWebhookPayloadSchema>;
@@ -139,8 +142,27 @@ export const ErrorResponseSchema = z.object({
 
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
 
-export const MailFiltersResponseSchema = z.array(z.string()).openapi('MailFiltersResponse', {
-  example: ['filter1@example.com', 'filter2@example.com']
+// Mail Filter
+export const MailFilterSchema = z.object({
+  email: z.string().openapi({ example: 'filter@example.com' }),
+  templateId: z.string().optional().openapi({ example: 'template_1234567890_abc123def' }),
+}).openapi('MailFilter');
+
+export type MailFilter = z.infer<typeof MailFilterSchema>;
+
+export const MailFiltersResponseSchema = z.array(MailFilterSchema).openapi('MailFiltersResponse', {
+  example: [
+    { email: 'filter1@example.com', templateId: 'template_123' },
+    { email: 'filter2@example.com' }
+  ]
 });
 
 export type MailFiltersResponse = z.infer<typeof MailFiltersResponseSchema>;
+
+// Updated AddMailFilterRequest to include optional templateId
+export const AddMailFilterWithTemplateRequestSchema = z.object({
+  email: z.string().min(1, 'El email es obligatorio').openapi({ example: 'filter@example.com' }),
+  templateId: z.string().optional().openapi({ example: 'template_1234567890_abc123def' }),
+}).openapi('AddMailFilterWithTemplateRequest');
+
+export type AddMailFilterWithTemplateRequest = z.infer<typeof AddMailFilterWithTemplateRequestSchema>;
