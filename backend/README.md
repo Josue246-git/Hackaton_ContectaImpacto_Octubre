@@ -11,6 +11,7 @@ API completa para automatizar el procesamiento de documentos y gestión de corre
   - [📧 Gmail](#-gmail)
   - [📊 Excel](#-excel)
   - [📄 PDF](#-pdf)
+  - [📋 Templates](#-templates)
 - [Guía de Uso Paso a Paso](#-guía-de-uso-paso-a-paso)
 - [Ejemplos de Consumo](#-ejemplos-de-consumo)
 - [Documentación Interactiva](#-documentación-interactiva)
@@ -41,6 +42,13 @@ API completa para automatizar el procesamiento de documentos y gestión de corre
 - ✅ Extracción inteligente de información
 - ✅ OCR avanzado con IA
 - ✅ Soporte para documentos complejos
+
+### 📋 **Módulo Templates**
+- ✅ CRUD completo de plantillas de extracción
+- ✅ Configuración flexible de campos
+- ✅ Tipos de datos: string, number, array, object, boolean
+- ✅ Reutilizable en Gmail, Excel y PDF
+- ✅ Versionado automático
 
 ---
 
@@ -322,6 +330,162 @@ Content-Type: application/json
   "templateId": "template-pdf-recibos"
 }
 ```
+
+---
+
+## 📋 Templates
+
+### Listar Plantillas
+
+```bash
+GET http://localhost:3000/templates
+```
+
+**Respuesta:**
+```json
+{
+  "success": true,
+  "count": 3,
+  "templates": [
+    {
+      "id": "template_1696234567890_abc123",
+      "nombre": "Formulario de Donaciones",
+      "descripcion": "Extrae datos de correos de donación",
+      "configuracion": {
+        "nombre_donante": {
+          "descripcion": "Nombre completo del donante",
+          "tipo": "string",
+          "ejemplo": "Juan Pérez"
+        },
+        "monto": {
+          "descripcion": "Monto donado en dólares",
+          "tipo": "number",
+          "ejemplo": "50"
+        }
+      },
+      "createdAt": "2025-10-02T10:30:00.000Z",
+      "updatedAt": "2025-10-02T10:30:00.000Z"
+    }
+  ]
+}
+```
+
+### Obtener Plantilla por ID
+
+```bash
+GET http://localhost:3000/templates/template_1696234567890_abc123
+```
+
+### Crear Nueva Plantilla
+
+```bash
+POST http://localhost:3000/templates
+Content-Type: application/json
+
+{
+  "nombre": "Plantilla de Beneficiarios",
+  "descripcion": "Extrae datos de beneficiarios de programas sociales",
+  "configuracion": {
+    "nombre_completo": {
+      "descripcion": "Nombre completo del beneficiario",
+      "tipo": "string",
+      "ejemplo": "María García"
+    },
+    "edad": {
+      "descripcion": "Edad del beneficiario",
+      "tipo": "number",
+      "ejemplo": "25"
+    },
+    "direccion": {
+      "descripcion": "Dirección completa",
+      "tipo": "string",
+      "ejemplo": "Calle 123, Quito, Ecuador"
+    },
+    "ingresos_mensuales": {
+      "descripcion": "Ingresos mensuales en dólares",
+      "tipo": "number",
+      "ejemplo": "400"
+    },
+    "miembros_familia": {
+      "descripcion": "Lista de miembros de la familia",
+      "tipo": "array",
+      "ejemplo": "[\"Hijo 1\", \"Hijo 2\"]"
+    },
+    "activo": {
+      "descripcion": "Si el beneficiario está activo en el programa",
+      "tipo": "boolean",
+      "ejemplo": "true"
+    }
+  }
+}
+```
+
+**Tipos de datos disponibles:**
+- `string`: Texto (nombres, direcciones, emails)
+- `number`: Números (montos, edades, cantidades)
+- `array`: Listas (beneficiarios, items, productos)
+- `object`: Objetos complejos (dirección con calle/ciudad/país)
+- `boolean`: Verdadero/Falso (activo, confirmado, aprobado)
+
+**Respuesta:**
+```json
+{
+  "success": true,
+  "message": "Plantilla creada exitosamente",
+  "template": {
+    "id": "template_1696234567890_xyz789",
+    "nombre": "Plantilla de Beneficiarios",
+    "descripcion": "Extrae datos de beneficiarios de programas sociales",
+    "configuracion": { ... },
+    "createdAt": "2025-10-02T11:00:00.000Z",
+    "updatedAt": "2025-10-02T11:00:00.000Z"
+  }
+}
+```
+
+### Actualizar Plantilla
+
+```bash
+PUT http://localhost:3000/templates/template_1696234567890_abc123
+Content-Type: application/json
+
+{
+  "nombre": "Plantilla de Donaciones Actualizada",
+  "configuracion": {
+    "nombre_donante": {
+      "descripcion": "Nombre completo del donante",
+      "tipo": "string"
+    },
+    "monto": {
+      "descripcion": "Monto en dólares",
+      "tipo": "number"
+    },
+    "metodo_pago": {
+      "descripcion": "Método de pago utilizado",
+      "tipo": "string",
+      "ejemplo": "Tarjeta de crédito"
+    }
+  }
+}
+```
+
+**Nota:** Todos los campos son opcionales. Solo se actualizarán los que envíes.
+
+### Eliminar Plantilla
+
+```bash
+DELETE http://localhost:3000/templates/template_1696234567890_abc123
+```
+
+**Respuesta:**
+```json
+{
+  "success": true,
+  "message": "Plantilla eliminada exitosamente"
+}
+```
+
+⚠️ **Advertencia:** Los filtros de correo que usan esta plantilla dejarán de funcionar después de eliminarla.
 
 ---
 
@@ -714,81 +878,6 @@ async def receive_webhook(data: dict):
 ```
 
 ---
-
-## 📋 Plantillas
-
-### ¿Qué son las Plantillas?
-
-Las plantillas definen **cómo extraer datos** de correos, Excel o PDFs de forma consistente.
-
-### Crear Plantilla
-
-```bash
-POST http://localhost:3000/templates
-Content-Type: application/json
-
-{
-  "nombre": "Plantilla de Donaciones",
-  "descripcion": "Extrae datos de correos de donación",
-  "configuracion": {
-    "campos": [
-      {
-        "nombre": "nombre_donante",
-        "tipo": "texto",
-        "requerido": true,
-        "descripcion": "Nombre completo del donante"
-      },
-      {
-        "nombre": "monto",
-        "tipo": "numero",
-        "requerido": true,
-        "descripcion": "Monto donado en dólares"
-      },
-      {
-        "nombre": "metodo_pago",
-        "tipo": "texto",
-        "opciones": ["Tarjeta", "Transferencia", "Efectivo"]
-      },
-      {
-        "nombre": "fecha",
-        "tipo": "fecha",
-        "formato": "YYYY-MM-DD"
-      }
-    ],
-    "instrucciones": "Extrae los datos de donación del correo electrónico"
-  }
-}
-```
-
-### Listar Plantillas
-
-```bash
-GET http://localhost:3000/templates
-```
-
-### Obtener Plantilla por ID
-
-```bash
-GET http://localhost:3000/templates/{id}
-```
-
-### Actualizar Plantilla
-
-```bash
-PUT http://localhost:3000/templates/{id}
-Content-Type: application/json
-
-{
-  "nombre": "Plantilla Actualizada",
-  "configuracion": { ... }
-}
-```
-
-### Eliminar Plantilla
-
-```bash
-DELETE http://localhost:3000/templates/{id}
-```
 
 ---
 

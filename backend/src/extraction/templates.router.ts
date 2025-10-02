@@ -1,11 +1,20 @@
-import { Hono } from "hono";
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { TemplateStorage } from "./templates.storage";
 import type { ConfiguracionExtraccion } from "./extraccion";
+import {
+  listTemplatesRoute,
+  getTemplateRoute,
+  createTemplateRoute,
+  updateTemplateRoute,
+  deleteTemplateRoute,
+} from './templates.routes';
 
-const templatesRouter = new Hono();
+const templatesRouter = new OpenAPIHono();
 
-// Listar todas las plantillas
-templatesRouter.get("/", (c) => {
+// ============================================================================
+// LISTAR TODAS LAS PLANTILLAS
+// ============================================================================
+templatesRouter.openapi(listTemplatesRoute, (c) => {
   const templates = TemplateStorage.getAll();
   return c.json({
     success: true,
@@ -14,9 +23,12 @@ templatesRouter.get("/", (c) => {
   });
 });
 
-// Obtener una plantilla por ID
-templatesRouter.get("/:id", (c) => {
-  const id = c.req.param("id");
+// ============================================================================
+// OBTENER UNA PLANTILLA POR ID
+// ============================================================================
+// @ts-ignore - OpenAPI response types
+templatesRouter.openapi(getTemplateRoute, (c) => {
+  const id = c.req.valid('param').id;
   const template = TemplateStorage.getById(id);
 
   if (!template) {
@@ -35,10 +47,13 @@ templatesRouter.get("/:id", (c) => {
   });
 });
 
-// Crear nueva plantilla
-templatesRouter.post("/", async (c) => {
+// ============================================================================
+// CREAR NUEVA PLANTILLA
+// ============================================================================
+// @ts-ignore - OpenAPI response types
+templatesRouter.openapi(createTemplateRoute, async (c) => {
   try {
-    const body = await c.req.json();
+    const body = c.req.valid('json');
     const { nombre, descripcion, configuracion } = body;
 
     // Validaciones
@@ -87,10 +102,12 @@ templatesRouter.post("/", async (c) => {
       }
 
       const tiposValidos = ["string", "number", "array", "object", "boolean"];
+      // @ts-ignore - config type from validation
       if (!tiposValidos.includes(config.tipo)) {
         return c.json(
           {
             success: false,
+            // @ts-ignore - config type from validation
             error: `El tipo '${config.tipo}' no es válido. Tipos válidos: ${tiposValidos.join(", ")}`,
           },
           400
@@ -125,11 +142,14 @@ templatesRouter.post("/", async (c) => {
   }
 });
 
-// Actualizar plantilla
-templatesRouter.put("/:id", async (c) => {
+// ============================================================================
+// ACTUALIZAR PLANTILLA
+// ============================================================================
+// @ts-ignore - OpenAPI response types
+templatesRouter.openapi(updateTemplateRoute, async (c) => {
   try {
-    const id = c.req.param("id");
-    const body = await c.req.json();
+    const id = c.req.valid('param').id;
+    const body = c.req.valid('json');
     const { nombre, descripcion, configuracion } = body;
 
     if (!TemplateStorage.exists(id)) {
@@ -182,10 +202,12 @@ templatesRouter.put("/:id", async (c) => {
         }
 
         const tiposValidos = ["string", "number", "array", "object", "boolean"];
+        // @ts-ignore - config type from validation
         if (!tiposValidos.includes(config.tipo)) {
           return c.json(
             {
               success: false,
+              // @ts-ignore - config type from validation
               error: `El tipo '${config.tipo}' no es válido. Tipos válidos: ${tiposValidos.join(", ")}`,
             },
             400
@@ -224,9 +246,12 @@ templatesRouter.put("/:id", async (c) => {
   }
 });
 
-// Eliminar plantilla
-templatesRouter.delete("/:id", (c) => {
-  const id = c.req.param("id");
+// ============================================================================
+// ELIMINAR PLANTILLA
+// ============================================================================
+// @ts-ignore - OpenAPI response types
+templatesRouter.openapi(deleteTemplateRoute, (c) => {
+  const id = c.req.valid('param').id;
 
   if (!TemplateStorage.exists(id)) {
     return c.json(

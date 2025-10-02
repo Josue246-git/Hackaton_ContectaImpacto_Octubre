@@ -3,7 +3,7 @@
   "info": {
     "title": "ConectaImpacto API",
     "version": "1.0.0",
-    "description": "# 🌟 API de Procesamiento de Documentos y Gmail\n\nAPI completa para ONGs e instituciones de impacto social que automatiza:\n- 📧 **Gmail**: Envío de correos, webhooks y filtros inteligentes\n- 📊 **Excel**: Extracción y procesamiento de datos de hojas de cálculo\n- 📄 **PDF**: Análisis de documentos con IA (OpenAI Vision API)\n\n## 🚀 Características Principales\n\n- **Autenticación OAuth2**: Integración segura con Gmail\n- **Webhooks**: Notificaciones en tiempo real de emails\n- **Plantillas**: Sistema de plantillas para extracción consistente\n- **IA**: Procesamiento inteligente de documentos con OpenAI\n\n## 📖 Documentación\n\nVisita [/docs](/docs) para la documentación interactiva completa."
+    "description": "# 🌟 API de Procesamiento de Documentos y Gmail\n\nAPI completa para ONGs e instituciones de impacto social que automatiza:\n- 📧 **Gmail**: Envío de correos, webhooks y filtros inteligentes\n- 📊 **Excel**: Extracción y procesamiento de datos de hojas de cálculo\n- 📄 **PDF**: Análisis de documentos con IA (OpenAI Vision API)\n- 📋 **Templates**: Sistema de plantillas para extracción consistente de datos\n\n## 🚀 Características Principales\n\n- **Autenticación OAuth2**: Integración segura con Gmail\n- **Webhooks**: Notificaciones en tiempo real de emails\n- **Plantillas Personalizables**: Define qué datos extraer de cada documento\n- **IA**: Procesamiento inteligente con OpenAI\n- **Filtros Automáticos**: Procesa correos automáticamente según criterios\n\n## 📖 Documentación\n\nVisita [/docs](/docs) para la documentación interactiva completa."
   },
   "servers": [
     {
@@ -63,6 +63,10 @@
     {
       "name": "📄 PDF - Configuración",
       "description": "Gestión de plantillas por defecto para PDFs"
+    },
+    {
+      "name": "📋 Templates",
+      "description": "CRUD de plantillas de extracción de datos para correos, Excel y PDFs"
     }
   ],
   "components": {
@@ -235,6 +239,329 @@
           "success",
           "templateId"
         ]
+      },
+      "CampoConfig": {
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción del campo a extraer",
+            "example": "Nombre completo del beneficiario"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "array",
+              "object",
+              "boolean"
+            ],
+            "description": "Tipo de dato del campo",
+            "example": "string"
+          },
+          "ejemplo": {
+            "type": "string",
+            "description": "Ejemplo de cómo debería verse el dato",
+            "example": "Juan Pérez"
+          }
+        },
+        "required": [
+          "descripcion",
+          "tipo"
+        ],
+        "description": "Configuración de un campo individual de extracción"
+      },
+      "ConfiguracionExtraccion": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/CampoConfig"
+        },
+        "description": "Configuración completa de campos a extraer del documento",
+        "example": {
+          "nombre_beneficiario": {
+            "descripcion": "Nombre completo del beneficiario",
+            "tipo": "string",
+            "ejemplo": "Juan Pérez"
+          },
+          "monto": {
+            "descripcion": "Monto de la donación en dólares",
+            "tipo": "number",
+            "ejemplo": "50"
+          },
+          "fecha": {
+            "descripcion": "Fecha de la donación",
+            "tipo": "string",
+            "ejemplo": "2025-10-02"
+          }
+        }
+      },
+      "Template": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador único de la plantilla",
+            "example": "template_1696234567890_abc123"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre descriptivo de la plantilla",
+            "example": "Formulario de Donaciones"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción opcional de para qué sirve la plantilla",
+            "example": "Extrae datos de correos electrónicos sobre donaciones"
+          },
+          "configuracion": {
+            "$ref": "#/components/schemas/ConfiguracionExtraccion"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Fecha de creación de la plantilla (ISO 8601)",
+            "example": "2025-10-02T10:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Fecha de última actualización de la plantilla (ISO 8601)",
+            "example": "2025-10-02T10:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "configuracion",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Plantilla de extracción de datos"
+      },
+      "TemplatesListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "count": {
+            "type": "number",
+            "description": "Cantidad total de plantillas",
+            "example": 5
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "count",
+          "templates"
+        ],
+        "description": "Respuesta exitosa con la lista de todas las plantillas"
+      },
+      "TemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        },
+        "required": [
+          "success",
+          "template"
+        ],
+        "description": "Respuesta exitosa con una plantilla"
+      },
+      "TemplateErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "description": "Mensaje de error descriptivo",
+            "example": "Plantilla no encontrada"
+          },
+          "details": {
+            "type": "string",
+            "description": "Detalles adicionales del error",
+            "example": "El ID proporcionado no corresponde a ninguna plantilla existente"
+          },
+          "example": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Ejemplo de la estructura correcta"
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Respuesta de error en operaciones con plantillas"
+      },
+      "CreateTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensaje de confirmación",
+            "example": "Plantilla creada exitosamente"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "template"
+        ],
+        "description": "Respuesta exitosa al crear una plantilla"
+      },
+      "TemplateValidationError": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "description": "Mensaje de error de validación",
+            "example": "El campo 'nombre' es requerido y debe ser un string no vacío"
+          },
+          "example": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Ejemplo de la estructura correcta",
+            "example": {
+              "campo_ejemplo": {
+                "descripcion": "Descripción del campo",
+                "tipo": "string",
+                "ejemplo": "Opcional"
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Error de validación al crear o actualizar una plantilla"
+      },
+      "CreateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre descriptivo de la plantilla",
+            "example": "Plantilla de Beneficiarios"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción opcional de la plantilla",
+            "example": "Plantilla para extraer datos de beneficiarios de un programa social"
+          },
+          "configuracion": {
+            "$ref": "#/components/schemas/ConfiguracionExtraccion"
+          }
+        },
+        "required": [
+          "nombre",
+          "configuracion"
+        ],
+        "description": "Datos necesarios para crear una nueva plantilla de extracción"
+      },
+      "UpdateTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensaje de confirmación",
+            "example": "Plantilla actualizada exitosamente"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "template"
+        ],
+        "description": "Respuesta exitosa al actualizar una plantilla"
+      },
+      "UpdateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nuevo nombre de la plantilla",
+            "example": "Plantilla Actualizada"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Nueva descripción de la plantilla",
+            "example": "Descripción actualizada"
+          },
+          "configuracion": {
+            "$ref": "#/components/schemas/ConfiguracionExtraccion"
+          }
+        },
+        "description": "Datos para actualizar una plantilla existente. Todos los campos son opcionales."
+      },
+      "DeleteTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensaje de confirmación",
+            "example": "Plantilla eliminada exitosamente"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "description": "Respuesta exitosa al eliminar una plantilla"
       },
       "PDFProcessSuccessResponse": {
         "type": "object",
@@ -734,6 +1061,242 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "tags": [
+          "📋 Templates"
+        ],
+        "summary": "Listar todas las plantillas de extracción",
+        "description": "Obtiene la lista completa de plantillas de extracción disponibles en el sistema.\n\nLas plantillas definen qué campos extraer de correos, Excel o PDFs. \nCada plantilla especifica:\n- Nombre y tipo de cada campo\n- Descripción de qué buscar\n- Ejemplos de datos esperados\n\n**Caso de uso:** Ver todas las plantillas disponibles antes de procesar documentos o configurar filtros de correo.",
+        "responses": {
+          "200": {
+            "description": "Lista de plantillas obtenida exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "📋 Templates"
+        ],
+        "summary": "Crear una nueva plantilla de extracción",
+        "description": "Crea una nueva plantilla de extracción de datos para usar con correos, Excel o PDFs.\n\n**Estructura de la configuración:**\nCada campo debe tener:\n- `descripcion`: Qué buscar (texto claro para la IA)\n- `tipo`: Tipo de dato (`string`, `number`, `array`, `object`, `boolean`)\n- `ejemplo`: (Opcional) Ejemplo de cómo debería verse el dato\n\n**Tipos de datos:**\n- `string`: Texto (nombres, direcciones, emails)\n- `number`: Números (montos, cantidades, edades)\n- `array`: Listas (lista de beneficiarios, items)\n- `object`: Objetos complejos (dirección con calle, ciudad, etc.)\n- `boolean`: Verdadero/Falso (confirmado, activo)\n\n**Caso de uso:** Crear una plantilla para extraer datos de formularios de donación que llegan por correo.\n\n**Ejemplo completo:**\n```json\n{\n  \"nombre\": \"Formulario de Donaciones\",\n  \"descripcion\": \"Extrae datos de correos de donación\",\n  \"configuracion\": {\n    \"nombre_donante\": {\n      \"descripcion\": \"Nombre completo del donante\",\n      \"tipo\": \"string\",\n      \"ejemplo\": \"Juan Pérez\"\n    },\n    \"monto\": {\n      \"descripcion\": \"Monto donado en dólares\",\n      \"tipo\": \"number\",\n      \"ejemplo\": \"50\"\n    },\n    \"metodo_pago\": {\n      \"descripcion\": \"Método de pago utilizado\",\n      \"tipo\": \"string\",\n      \"ejemplo\": \"Tarjeta de crédito\"\n    }\n  }\n}\n```",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Plantilla creada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o configuración incorrecta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/:id": {
+      "get": {
+        "tags": [
+          "📋 Templates"
+        ],
+        "summary": "Obtener una plantilla específica por ID",
+        "description": "Obtiene los detalles completos de una plantilla de extracción específica.\n\n**Caso de uso:** Consultar la configuración de una plantilla antes de usarla en un filtro de correo o para procesar un documento.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID único de la plantilla",
+              "example": "template_1696234567890_abc123"
+            },
+            "required": true,
+            "description": "ID único de la plantilla",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plantilla encontrada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "📋 Templates"
+        ],
+        "summary": "Actualizar una plantilla existente",
+        "description": "Actualiza una plantilla de extracción existente.\n\n**Campos actualizables:**\n- `nombre`: Nuevo nombre de la plantilla\n- `descripcion`: Nueva descripción\n- `configuracion`: Nueva configuración de campos\n\nTodos los campos son **opcionales**. Solo se actualizarán los campos que se envíen en el request.\n\n**Caso de uso:** Agregar nuevos campos a una plantilla existente o corregir la descripción de campos.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID único de la plantilla a actualizar",
+              "example": "template_1696234567890_abc123"
+            },
+            "required": true,
+            "description": "ID único de la plantilla a actualizar",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plantilla actualizada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateValidationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "📋 Templates"
+        ],
+        "summary": "Eliminar una plantilla",
+        "description": "Elimina permanentemente una plantilla de extracción.\n\n⚠️ **Advertencia:** Esta acción no se puede deshacer.\n\n**Nota:** Los filtros de correo que usan esta plantilla dejarán de funcionar correctamente después de eliminarla.\n\n**Caso de uso:** Limpiar plantillas obsoletas o que ya no se usan.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "ID único de la plantilla a eliminar",
+              "example": "template_1696234567890_abc123"
+            },
+            "required": true,
+            "description": "ID único de la plantilla a eliminar",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plantilla eliminada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteTemplateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plantilla no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error al eliminar la plantilla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateErrorResponse"
                 }
               }
             }

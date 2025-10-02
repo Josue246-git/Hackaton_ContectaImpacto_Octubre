@@ -37,13 +37,15 @@ API completa para ONGs e instituciones de impacto social que automatiza:
 - 📧 **Gmail**: Envío de correos, webhooks y filtros inteligentes
 - 📊 **Excel**: Extracción y procesamiento de datos de hojas de cálculo
 - 📄 **PDF**: Análisis de documentos con IA (OpenAI Vision API)
+- 📋 **Templates**: Sistema de plantillas para extracción consistente de datos
 
 ## 🚀 Características Principales
 
 - **Autenticación OAuth2**: Integración segura con Gmail
 - **Webhooks**: Notificaciones en tiempo real de emails
-- **Plantillas**: Sistema de plantillas para extracción consistente
-- **IA**: Procesamiento inteligente de documentos con OpenAI
+- **Plantillas Personalizables**: Define qué datos extraer de cada documento
+- **IA**: Procesamiento inteligente con OpenAI
+- **Filtros Automáticos**: Procesa correos automáticamente según criterios
 
 ## 📖 Documentación
 
@@ -108,6 +110,10 @@ Visita [/docs](/docs) para la documentación interactiva completa.
     {
       name: '📄 PDF - Configuración',
       description: 'Gestión de plantillas por defecto para PDFs',
+    },
+    {
+      name: '📋 Templates',
+      description: 'CRUD de plantillas de extracción de datos para correos, Excel y PDFs',
     },
   ],
 });
