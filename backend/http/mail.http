@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:3000
+
+### Login (obtencion de token)
+GET {{baseUrl}}/mail/login
+
+### Leer email
+GET {{baseUrl}}/mail
+
+### Enviar email
+POST {{baseUrl}}/mail
+Content-Type: application/json
+
+{
+    "to": "andresalexander14@hotmail.com",
+    "subject": "Recordatorio de reunion",
+    "body": "Hola, solo un recordatorio de que tenemos una reunión mañana a las 10 AM.\n\nSaludos."
+}
+
+### Enviar email con HTML
+POST {{baseUrl}}/mail
+Content-Type: application/json
+
+{
+    "to": "andresalexander14@hotmail.com",
+    "subject": "Recordatorio de reunion",
+    "body": "Hola, solo un recordatorio de que tenemos una reunión mañana a las 10 AM.\n\nSaludos.",
+    "html": "<h1>Recordatorio de reunion</h1><p>Hola, solo un recordatorio de que tenemos una reunión mañana a las 10 AM.</p>"
+}
+
+### Leer los filtros
+GET {{baseUrl}}/mail/filters
+
+@emailVar = "andresalexander90@hotmail.com"
+
+### Agregar un filtro
+POST {{baseUrl}}/mail/filters
+Content-Type: application/json
+
+{
+    "email": {{emailVar}}
+}
+
+### Borrar un filtro
+DELETE {{baseUrl}}/mail/filters/{{emailVar}}
+
+### Poner la url de envio de correos de interes
+
+POST {{baseUrl}}/mail/custom-webhook
+Content-Type: application/json
+
+{
+    "url": "https://webhook.site/#!/f3f4e2a1-4f7e-4d0b-9c3d-5f3e2a1b4c5d"
+}

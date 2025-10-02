@@ -1,0 +1,438 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Gmail Integration API",
+    "version": "1.0.0",
+    "description": "API para integración con Gmail - envío de correos, webhooks y filtros"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "authUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://accounts.google.com/o/oauth2/v2/auth?..."
+          }
+        },
+        "required": [
+          "authUrl"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Error al procesar la solicitud"
+          },
+          "errorCode": {
+            "type": "string",
+            "example": "TOKEN_EXPIRED"
+          },
+          "details": {
+            "example": []
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "GenericSuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Operación exitosa"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SendMailRequest": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "format": "email",
+            "example": "recipient@example.com"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Hello from API"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "example": "This is the email body"
+          },
+          "html": {
+            "type": "string",
+            "example": "<h1>Hello</h1><p>This is HTML email</p>"
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      },
+      "GmailWebhookNotification": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string",
+                "example": "eyJlbWFpbEFkZHJlc3MiOiJ1c2VyQGV4YW1wbGUuY29tIiwiaGlzdG9yeUlkIjoiMTIzNDU2In0="
+              },
+              "messageId": {
+                "type": "string",
+                "example": "1234567890"
+              },
+              "publishTime": {
+                "type": "string",
+                "example": "2024-01-01T12:00:00Z"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "subscription": {
+            "type": "string",
+            "example": "projects/myproject/subscriptions/mysub"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SetWebhookRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://example.com/webhook"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "MailFiltersResponse": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "filter1@example.com",
+          "filter2@example.com"
+        ]
+      },
+      "AddMailFilterRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "example": "filter@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/mail/login": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Iniciar autenticación OAuth2 con Gmail",
+        "description": "Genera la URL de autenticación para conectar con Gmail",
+        "responses": {
+          "200": {
+            "description": "URL de autenticación generada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/oauth2callback": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Callback de OAuth2",
+        "description": "Endpoint de callback para completar la autenticación OAuth2",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "4/0AY0e-..."
+            },
+            "required": true,
+            "name": "code",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Autenticación completada",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error en la autenticación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Enviar correo electrónico",
+        "description": "Envía un correo electrónico a través de Gmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correo enviado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o error al enviar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/webhook": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Webhook de Gmail/Pub/Sub",
+        "description": "Recibe notificaciones de nuevos emails desde Gmail via Pub/Sub",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GmailWebhookNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook procesado correctamente",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos del webhook inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/custom-webhook": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Configurar webhook personalizado",
+        "description": "Configura la URL del webhook donde se reenviarán los correos filtrados",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWebhookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook configurado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "URL inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/filters": {
+      "get": {
+        "tags": [
+          "Mail Filters"
+        ],
+        "summary": "Obtener filtros de correo",
+        "description": "Obtiene la lista de filtros de correo configurados",
+        "responses": {
+          "200": {
+            "description": "Lista de filtros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailFiltersResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mail Filters"
+        ],
+        "summary": "Agregar filtro de correo",
+        "description": "Agrega un nuevo filtro para procesar correos de un remitente específico",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMailFilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtro creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mail/filters/{id}": {
+      "delete": {
+        "tags": [
+          "Mail Filters"
+        ],
+        "summary": "Eliminar filtro de correo",
+        "description": "Elimina un filtro de correo existente",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "filter@example.com"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtro eliminado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
