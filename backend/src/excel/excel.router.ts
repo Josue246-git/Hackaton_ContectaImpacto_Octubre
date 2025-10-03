@@ -18,13 +18,13 @@ excelRouter.openapi(processExcelRoute, async (c) => {
   try {
     const body = await c.req.parseBody();
     const file = body['file'];
-    const valoresAExtraer = body['valoresAExtraer'];
     const templateId = body['templateId'];
 
     if (!file || !(file instanceof File)) {
-      return c.json({ 
+      return c.json({
         success: false,
-        error: 'No file uploaded' 
+        error: 'No se subió ningún archivo',
+        hint: 'Debes proporcionar un archivo Excel'
       }, 400);
     }
 
@@ -37,21 +37,14 @@ excelRouter.openapi(processExcelRoute, async (c) => {
     if (!validTypes.includes(file.type)) {
       return c.json({
         success: false,
-        error: 'Tipo de archivo no válido. Por favor, sube un archivo de Excel (.xlsx o .xls)'
+        error: 'Tipo de archivo no válido',
+        hint: 'Por favor, sube un archivo de Excel (.xlsx o .xls)'
       }, 400);
     }
 
-    // Determinar la configuración a usar: templateId, valoresAExtraer, o plantilla por defecto
+    // Determinar la configuración a usar: templateId o plantilla por defecto
     let valoresObj: ConfiguracionExtraccion = {};
     let usedTemplateInfo: { source: string; templateId?: string; templateName?: string } | null = null;
-
-    if (templateId && valoresAExtraer) {
-      return c.json({
-        success: false,
-        error: 'No se puede proporcionar tanto templateId como valoresAExtraer. Elige uno.',
-        hint: 'Usa templateId para usar una plantilla guardada, o valoresAExtraer para configuración directa'
-      }, 400);
-    }
 
     if (templateId) {
       // Usar plantilla específica
@@ -68,54 +61,37 @@ excelRouter.openapi(processExcelRoute, async (c) => {
 
       valoresObj = template.configuracion;
       usedTemplateInfo = { source: 'specific', templateId: template.id, templateName: template.nombre };
-    } else if (valoresAExtraer) {
-      // Usar configuración directa
-      try {
-        valoresObj = typeof valoresAExtraer === 'string'
-          ? JSON.parse(valoresAExtraer)
-          : valoresAExtraer;
+    } else {
+      // Usar plantilla por defecto
+      const defaultTemplateId = await getExcelDefaultTemplateId();
 
-        if (typeof valoresObj !== 'object' || Array.isArray(valoresObj)) {
-          return c.json({
-            success: false,
-            error: 'valoresAExtraer debe ser un objeto con campos que tengan: descripcion, tipo, y opcionalmente ejemplo',
-            example: {
-              "nombre": {
-                "descripcion": "nombre completo de la persona",
-                "tipo": "string"
-              },
-              "edad": {
-                "descripcion": "edad en años",
-                "tipo": "number"
-              }
-            }
-          }, 400);
-        }
-        usedTemplateInfo = { source: 'direct' };
-      } catch (error) {
+      if (!defaultTemplateId) {
         return c.json({
           success: false,
-          error: 'Formato inválido para valoresAExtraer. Debe ser un objeto JSON válido'
+          error: 'No hay plantilla configurada',
+          hint: 'Proporciona un templateId o configura una plantilla por defecto con POST /excel/default-template'
         }, 400);
       }
-    } else {
-      // Intentar usar plantilla por defecto
-      const defaultTemplateId = await getExcelDefaultTemplateId();
-      if (defaultTemplateId) {
-        const template = TemplateStorage.getById(defaultTemplateId);
-        if (template) {
-          valoresObj = template.configuracion;
-          usedTemplateInfo = { source: 'default', templateId: template.id, templateName: template.nombre };
-        }
+
+      const template = TemplateStorage.getById(defaultTemplateId);
+
+      if (!template) {
+        return c.json({
+          success: false,
+          error: 'La plantilla por defecto configurada no existe',
+          hint: 'Configura una nueva plantilla por defecto con POST /excel/default-template'
+        }, 400);
       }
+
+      valoresObj = template.configuracion;
+      usedTemplateInfo = { source: 'default', templateId: template.id, templateName: template.nombre };
     }
 
     // Procesar el archivo Excel y generar Markdown
     const result = await processExcelFile(file);
-
     const md = result.markdown;
 
-    // Procesar con IA si se proporcionaron valores a extraer
+    // Procesar con IA usando la plantilla
     let extractedData = null;
     if (Object.keys(valoresObj).length > 0) {
       extractedData = await procesarTexto(md, valoresObj);

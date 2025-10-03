@@ -13,7 +13,15 @@ export const processPDFRoute = createRoute({
   path: '/',
   tags: ['📄 PDF - Procesamiento'],
   summary: 'Procesar archivo PDF',
-  description: 'Procesa un archivo PDF usando OpenAI Vision API y extrae datos estructurados usando una plantilla. Puedes usar una plantilla específica (templateId), configuración directa (valoresAExtraer), o la plantilla por defecto. Requiere OpenAI API Key configurada.',
+  description: `Procesa un archivo PDF usando OpenAI Vision API y extrae datos estructurados usando una plantilla.
+
+**Uso**:
+1. **Con plantilla específica**: Proporciona \`templateId\` de una plantilla creada en \`/templates\`
+2. **Con plantilla por defecto**: No proporciones \`templateId\` y se usará la plantilla configurada por defecto
+
+**Requisitos**:
+- Plantilla configurada (específica o por defecto)
+- OpenAI API Key configurada`,
   request: {
     body: {
       content: {
@@ -25,12 +33,8 @@ export const processPDFRoute = createRoute({
               format: 'binary'
             }),
             templateId: z.string().optional().openapi({
-              description: 'ID de la plantilla de extracción (opcional)',
+              description: 'ID de la plantilla de extracción (opcional, usa plantilla por defecto si no se especifica)',
               example: 'template_1234567890_abc123def'
-            }),
-            valoresAExtraer: z.string().optional().openapi({
-              description: 'JSON con configuración de extracción (opcional, no usar con templateId)',
-              example: '{"nombreProyecto": {"descripcion": "nombre del proyecto en el reporte", "tipo": "string"}}'
             }),
           }),
         },
@@ -47,7 +51,7 @@ export const processPDFRoute = createRoute({
       },
     },
     400: {
-      description: 'Error en la solicitud: archivo inválido, plantilla no encontrada, configuración incorrecta, o falta configuración de extracción',
+      description: 'Error en la solicitud: archivo inválido, tipo de archivo incorrecto, o no hay plantilla configurada',
       content: {
         'application/json': {
           schema: ErrorResponseSchema,
@@ -55,7 +59,7 @@ export const processPDFRoute = createRoute({
       },
     },
     404: {
-      description: 'Plantilla no encontrada',
+      description: 'Plantilla no encontrada. Usa GET /templates para listar plantillas disponibles.',
       content: {
         'application/json': {
           schema: ErrorResponseSchema,
@@ -78,7 +82,7 @@ export const setPDFDefaultTemplateRoute = createRoute({
   path: '/default-template',
   tags: ['📄 PDF - Configuración'],
   summary: 'Configurar plantilla por defecto para PDF',
-  description: 'Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos PDF sin especificar templateId ni valoresAExtraer.',
+  description: 'Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos PDF sin especificar templateId.',
   request: {
     body: {
       content: {

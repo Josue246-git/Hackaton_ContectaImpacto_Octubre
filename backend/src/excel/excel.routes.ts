@@ -12,24 +12,27 @@ export const processExcelRoute = createRoute({
   path: '/',
   tags: ['📊 Excel - Procesamiento'],
   summary: 'Procesar archivo Excel',
-  description: 'Procesa un archivo Excel (.xlsx o .xls), lo convierte a Markdown y extrae datos estructurados usando una plantilla. Puedes usar una plantilla específica (templateId), configuración directa (valoresAExtraer), o la plantilla por defecto.',
+  description: `Procesa un archivo Excel (.xlsx o .xls), lo convierte a Markdown y extrae datos estructurados usando una plantilla.
+
+**Uso**:
+1. **Con plantilla específica**: Proporciona \`templateId\` de una plantilla creada en \`/templates\`
+2. **Con plantilla por defecto**: No proporciones \`templateId\` y se usará la plantilla configurada por defecto
+
+**Requisitos**:
+- Plantilla configurada (específica o por defecto)`,
   request: {
     body: {
       content: {
         'multipart/form-data': {
           schema: z.object({
             file: z.instanceof(File).openapi({
-              description: 'Archivo Excel a procesar',
+              description: 'Archivo Excel a procesar (.xlsx o .xls)',
               type: 'string',
               format: 'binary'
             }),
             templateId: z.string().optional().openapi({
-              description: 'ID de la plantilla de extracción (opcional)',
+              description: 'ID de la plantilla de extracción (opcional, usa plantilla por defecto si no se especifica)',
               example: 'template_1234567890_abc123def'
-            }),
-            valoresAExtraer: z.string().optional().openapi({
-              description: 'JSON con configuración de extracción (opcional, no usar con templateId)',
-              example: '{"totalBeneficiarios": {"descripcion": "número total de beneficiarios", "tipo": "number"}}'
             }),
           }),
         },
@@ -46,7 +49,7 @@ export const processExcelRoute = createRoute({
       },
     },
     400: {
-      description: 'Error en la solicitud: archivo inválido, plantilla no encontrada, o configuración incorrecta',
+      description: 'Error en la solicitud: archivo inválido, tipo de archivo incorrecto, o no hay plantilla configurada',
       content: {
         'application/json': {
           schema: ErrorResponseSchema,
@@ -54,7 +57,7 @@ export const processExcelRoute = createRoute({
       },
     },
     404: {
-      description: 'Plantilla no encontrada',
+      description: 'Plantilla no encontrada. Usa GET /templates para listar plantillas disponibles.',
       content: {
         'application/json': {
           schema: ErrorResponseSchema,
@@ -77,7 +80,7 @@ export const setExcelDefaultTemplateRoute = createRoute({
   path: '/default-template',
   tags: ['📊 Excel - Configuración'],
   summary: 'Configurar plantilla por defecto para Excel',
-  description: 'Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos Excel sin especificar templateId ni valoresAExtraer.',
+  description: 'Configura la plantilla de extracción que se usará por defecto cuando se procesen archivos Excel sin especificar templateId.',
   request: {
     body: {
       content: {

@@ -18,39 +18,30 @@ pdfRouter.openapi(processPDFRoute, async (c) => {
   try {
     const body = await c.req.parseBody();
     const file = body['file'];
-    const valoresAExtraer = body['valoresAExtraer'];
     const templateId = body['templateId'];
 
     if (!file || !(file instanceof File)) {
-      return c.json({ 
+      return c.json({
         success: false,
-        error: 'No file uploaded' 
+        error: 'No se subió ningún archivo',
+        hint: 'Debes proporcionar un archivo PDF'
       }, 400);
     }
 
     // Validar que sea un archivo PDF
-    const validTypes = [
-      'application/pdf',
-    ];
+    const validTypes = ['application/pdf'];
 
     if (!validTypes.includes(file.type)) {
       return c.json({
         success: false,
-        error: 'Tipo de archivo no válido. Por favor, sube un archivo PDF (.pdf)'
+        error: 'Tipo de archivo no válido',
+        hint: 'Por favor, sube un archivo PDF (.pdf)'
       }, 400);
     }
 
-    // Determinar la configuración a usar: templateId, valoresAExtraer, o plantilla por defecto
+    // Determinar la configuración a usar: templateId o plantilla por defecto
     let valoresObj: ConfiguracionExtraccion = {};
     let usedTemplateInfo: { source: string; templateId?: string; templateName?: string } | null = null;
-
-    if (templateId && valoresAExtraer) {
-      return c.json({
-        success: false,
-        error: 'No se puede proporcionar tanto templateId como valoresAExtraer. Elige uno.',
-        hint: 'Usa templateId para usar una plantilla guardada, o valoresAExtraer para configuración directa'
-      }, 400);
-    }
 
     if (templateId) {
       // Usar plantilla específica
@@ -59,6 +50,7 @@ pdfRouter.openapi(processPDFRoute, async (c) => {
 
       if (!template) {
         return c.json({
+          success: false,
           error: `Plantilla con ID '${templateIdStr}' no encontrada`,
           hint: 'Usa GET /templates para listar las plantillas disponibles'
         }, 404);
@@ -66,53 +58,30 @@ pdfRouter.openapi(processPDFRoute, async (c) => {
 
       valoresObj = template.configuracion;
       usedTemplateInfo = { source: 'specific', templateId: template.id, templateName: template.nombre };
-    } else if (valoresAExtraer) {
-      // Usar configuración directa
-      try {
-        valoresObj = typeof valoresAExtraer === 'string'
-          ? JSON.parse(valoresAExtraer)
-          : valoresAExtraer;
+    } else {
+      // Usar plantilla por defecto
+      const defaultTemplateId = await getPDFDefaultTemplateId();
 
-        if (typeof valoresObj !== 'object' || Array.isArray(valoresObj)) {
-          return c.json({
-            error: 'valoresAExtraer debe ser un objeto con campos que tengan: descripcion, tipo, y opcionalmente ejemplo',
-            example: {
-              "nombreProyecto": {
-                "descripcion": "nombre del proyecto en el reporte",
-                "tipo": "string"
-              },
-              "indicadores": {
-                "descripcion": "array con los indicadores del reporte",
-                "tipo": "array"
-              }
-            }
-          }, 400);
-        }
-        usedTemplateInfo = { source: 'direct' };
-      } catch (error) {
+      if (!defaultTemplateId) {
         return c.json({
-          error: 'Formato inválido para valoresAExtraer. Debe ser un objeto JSON válido'
+          success: false,
+          error: 'No hay plantilla configurada',
+          hint: 'Proporciona un templateId o configura una plantilla por defecto con POST /pdf/default-template'
         }, 400);
       }
-    } else {
-      // Intentar usar plantilla por defecto
-      const defaultTemplateId = await getPDFDefaultTemplateId();
-      if (defaultTemplateId) {
-        const template = TemplateStorage.getById(defaultTemplateId);
-        if (template) {
-          valoresObj = template.configuracion;
-          usedTemplateInfo = { source: 'default', templateId: template.id, templateName: template.nombre };
-        }
-      }
-    }
 
-    // Validar que haya configuración
-    if (Object.keys(valoresObj).length === 0) {
-      return c.json({
-        success: false,
-        error: 'Debes proporcionar templateId, valoresAExtraer, o configurar una plantilla por defecto',
-        hint: 'Usa POST /pdf/default-template para configurar una plantilla por defecto'
-      }, 400);
+      const template = TemplateStorage.getById(defaultTemplateId);
+
+      if (!template) {
+        return c.json({
+          success: false,
+          error: 'La plantilla por defecto configurada no existe',
+          hint: 'Configura una nueva plantilla por defecto con POST /pdf/default-template'
+        }, 400);
+      }
+
+      valoresObj = template.configuracion;
+      usedTemplateInfo = { source: 'default', templateId: template.id, templateName: template.nombre };
     }
 
     // Procesar el PDF con OpenAI Vision
