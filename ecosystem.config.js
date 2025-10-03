@@ -6,7 +6,7 @@ module.exports = {
             args: "run start",
             cwd: "./backend",
             watch: true,
-            ignore_watch: ["node_modules"]
+            ignore_watch: ["node_modules", "openapi.json", "docs", "openapi", ".git", "dist", "build", "logs", "*.log"]
         }
     ]
 }
