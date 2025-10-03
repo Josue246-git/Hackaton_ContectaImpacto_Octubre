@@ -22,7 +22,42 @@ export const CampoConfigSchema = z.object({
 });
 
 export const ConfiguracionExtraccionSchema = z.record(z.string(), CampoConfigSchema).openapi('ConfiguracionExtraccion', {
-  description: 'Configuración completa de campos a extraer del documento',
+  description: `Configuración completa de campos a extraer del documento.
+
+**Estructura**: Objeto donde cada llave es el nombre del campo y el valor es la configuración del campo.
+
+**Ejemplo de uso**:
+\`\`\`json
+{
+  "nombre_beneficiario": {
+    "descripcion": "Nombre completo del beneficiario",
+    "tipo": "string",
+    "ejemplo": "Juan Pérez"
+  },
+  "monto": {
+    "descripcion": "Monto de la donación en dólares",
+    "tipo": "number",
+    "ejemplo": "50"
+  },
+  "items": {
+    "descripcion": "Lista de artículos donados",
+    "tipo": "array",
+    "ejemplo": "['arroz', 'frijoles', 'aceite']"
+  },
+  "direccion": {
+    "descripcion": "Dirección completa del beneficiario",
+    "tipo": "object",
+    "ejemplo": "{ 'calle': 'Av. Principal', 'numero': '123', 'ciudad': 'Quito' }"
+  },
+  "activo": {
+    "descripcion": "Si el beneficiario está activo",
+    "tipo": "boolean",
+    "ejemplo": "true"
+  }
+}
+\`\`\`
+
+**Tipos disponibles**: string, number, array, object, boolean`,
   example: {
     nombre_beneficiario: {
       descripcion: 'Nombre completo del beneficiario',
@@ -38,6 +73,11 @@ export const ConfiguracionExtraccionSchema = z.record(z.string(), CampoConfigSch
       descripcion: 'Fecha de la donación',
       tipo: 'string',
       ejemplo: '2025-10-02',
+    },
+    items: {
+      descripcion: 'Lista de artículos donados',
+      tipo: 'array',
+      ejemplo: '["arroz", "frijoles", "aceite"]',
     },
   },
 });

@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { swaggerUI } from '@hono/swagger-ui';
+import { apiReference } from '@scalar/hono-api-reference';
 import { cors } from 'hono/cors';
 import { config } from 'dotenv';
 import { mailRouter } from './mail/mail.router';
@@ -36,7 +36,7 @@ app.use('*', async (c, next) => {
 // Health check
 app.get('/', (c) => {
   return c.json({
-    message: 'Gmail Integration API',
+    message: 'ConectaImpacto API',
     docs: '/docs',
     openapi: '/openapi.json'
   });
@@ -182,8 +182,14 @@ Visita [/docs](/docs) para la documentación interactiva completa.
   };
 });
 
-// Swagger UI
-app.get('/docs', swaggerUI({ url: '/openapi.json' }));
+// Scalar UI (interfaz moderna de documentación)
+app.get('/docs', apiReference({
+  spec: {
+    url: '/openapi.json',
+  },
+  theme: 'purple',
+  layout: 'modern',
+}));
 
 // Configurar puerto desde variables de entorno
 const port = process.env.PORT || 3223;

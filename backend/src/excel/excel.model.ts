@@ -51,8 +51,87 @@ export const ProcessExcelRequestSchema = z.object({
     example: 'template_1234567890_abc123def'
   }),
   valoresAExtraer: z.string().optional().openapi({
-    description: 'Configuración de extracción en formato JSON (opcional). No usar junto con templateId.',
-    example: '{"nombre": {"descripcion": "nombre del beneficiario", "tipo": "string"}}'
+    description: `Configuración de extracción como objeto JSON en formato string (opcional, no usar con templateId).
+
+**Formato**: String JSON con la estructura de campos a extraer.
+
+**Ejemplo básico**:
+\`\`\`json
+{
+  "nombreBeneficiario": {
+    "descripcion": "Nombre del beneficiario",
+    "tipo": "string",
+    "ejemplo": "María García"
+  },
+  "montoAsignado": {
+    "descripcion": "Monto asignado en dólares",
+    "tipo": "number",
+    "ejemplo": "500"
+  },
+  "programas": {
+    "descripcion": "Lista de programas sociales",
+    "tipo": "array",
+    "ejemplo": "['Educación', 'Salud', 'Vivienda']"
+  }
+}
+\`\`\`
+
+**Tipos disponibles**: string, number, array, object, boolean
+
+**Tip**: Es más fácil crear primero una plantilla en \`/templates\` y luego usar el \`templateId\``,
+    examples: {
+      'Básico': {
+        value: JSON.stringify({
+          "nombreBeneficiario": {
+            "descripcion": "Nombre del beneficiario",
+            "tipo": "string",
+            "ejemplo": "María García"
+          },
+          "edad": {
+            "descripcion": "Edad del beneficiario",
+            "tipo": "number",
+            "ejemplo": "35"
+          }
+        }, null, 2)
+      },
+      'Completo': {
+        value: JSON.stringify({
+          "nombreCompleto": {
+            "descripcion": "Nombre completo del beneficiario",
+            "tipo": "string",
+            "ejemplo": "María Isabel García López"
+          },
+          "edad": {
+            "descripcion": "Edad en años",
+            "tipo": "number",
+            "ejemplo": "35"
+          },
+          "montoAsignado": {
+            "descripcion": "Monto económico asignado en dólares",
+            "tipo": "number",
+            "ejemplo": "500"
+          },
+          "programas": {
+            "descripcion": "Lista de programas sociales en los que participa",
+            "tipo": "array",
+            "ejemplo": "[\"Educación\", \"Salud\", \"Vivienda\"]"
+          },
+          "direccion": {
+            "descripcion": "Dirección completa de residencia",
+            "tipo": "object",
+            "ejemplo": "{\"calle\": \"Av. Principal\", \"numero\": \"123\", \"ciudad\": \"Quito\", \"provincia\": \"Pichincha\"}"
+          },
+          "activo": {
+            "descripcion": "Estado activo en el programa",
+            "tipo": "boolean",
+            "ejemplo": "true"
+          }
+        }, null, 2)
+      }
+    },
+    type: 'string',
+    format: 'json',
+    contentMediaType: 'application/json'
   }),
 }).openapi('ProcessExcelRequest');
 
