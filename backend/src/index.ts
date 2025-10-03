@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { swaggerUI } from '@hono/swagger-ui';
+import { cors } from 'hono/cors';
 import { config } from 'dotenv';
 import { mailRouter } from './mail/mail.router';
 import { processExcelFile } from './excel/excel';
@@ -11,6 +12,26 @@ import { pdfRouter } from './pdf/pdf.router';
 config();
 
 const app = new OpenAPIHono();
+
+// Configurar CORS para permitir solicitudes desde Swagger UI
+app.use('*', cors({
+  origin: '*',
+  credentials: true,
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// Middleware de logging para debugging
+app.use('*', async (c, next) => {
+  console.log(`🔄 ${c.req.method} ${c.req.url}`);
+  try {
+    await next();
+    console.log(`✅ ${c.req.method} ${c.req.url} - ${c.res.status}`);
+  } catch (error) {
+    console.error(`❌ ${c.req.method} ${c.req.url} - Error:`, error);
+    throw error;
+  }
+});
 
 // Health check
 app.get('/', (c) => {

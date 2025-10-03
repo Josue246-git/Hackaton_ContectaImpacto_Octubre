@@ -1718,7 +1718,7 @@
         }
       }
     },
-    "/mail": {
+    "/mail/send": {
       "post": {
         "tags": [
           "📧 Mail - Operaciones"

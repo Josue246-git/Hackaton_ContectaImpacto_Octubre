@@ -97,7 +97,7 @@ export const webhookRoute = createRoute({
 
 export const sendMailRoute = createRoute({
   method: 'post',
-  path: '/',
+  path: '/send',
   tags: ['📧 Mail - Operaciones'],
   summary: 'Enviar correo electrónico',
   description: 'Envía un correo electrónico a través de la cuenta de Gmail autenticada. Soporta texto plano y HTML.',
