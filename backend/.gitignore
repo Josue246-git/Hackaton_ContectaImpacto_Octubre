@@ -14,3 +14,4 @@ credentials.json
 tokens.json
 watch-state.json
 data/
+openapi.json
