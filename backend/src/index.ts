@@ -46,7 +46,7 @@ app.route('/excel', excelRouter);
 app.route('/templates', templatesRouter);
 app.route('/pdf', pdfRouter);
 
-// Mail routes
+// Mail routes - prueba
 app.route('/mail', mailRouter);
 
 // OpenAPI documentation endpoint - v3.1
