@@ -15,7 +15,7 @@ const app = new OpenAPIHono();
 
 // Configurar CORS para permitir solicitudes desde Swagger UI
 app.use('*', cors({
-  origin: '*',
+  origin: '*', // Allow all origins for development
   credentials: true,
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization'],
@@ -49,13 +49,45 @@ app.route('/pdf', pdfRouter);
 // Mail routes - prueba
 app.route('/mail', mailRouter);
 
-// OpenAPI documentation endpoint - v3.1
-app.doc31('/openapi.json', {
-  openapi: '3.1.0',
-  info: {
-    title: 'ConectaImpacto API',
-    version: '1.0.0',
-    description: `
+// Función para obtener la URL del servidor dinámicamente
+const getServerUrl = (request?: Request) => {
+  // 1. Si hay un dominio configurado, usarlo
+  if (process.env.DOMAIN) {
+    return process.env.DOMAIN.startsWith('http') 
+      ? process.env.DOMAIN 
+      : `https://${process.env.DOMAIN}`;
+  }
+  
+  // 2. Si hay un host específico configurado
+  if (process.env.HOST && process.env.HOST !== '0.0.0.0') {
+    const protocol = process.env.HTTPS === 'true' ? 'https' : 'http';
+    return `${protocol}://${process.env.HOST}:${process.env.PORT || 3223}`;
+  }
+  
+  // 3. Detectar desde la petición si está disponible
+  if (request) {
+    const host = request.headers.get('host');
+    const protocol = request.headers.get('x-forwarded-proto') || 
+                    (host?.includes('localhost') ? 'http' : 'https');
+    if (host) {
+      return `${protocol}://${host}`;
+    }
+  }
+  
+  // 4. Fallback a localhost
+  return `http://localhost:${process.env.PORT || 3223}`;
+};
+
+// OpenAPI documentation endpoint - v3.1 con configuración dinámica
+app.doc31('/openapi.json', (c) => {
+  const serverUrl = getServerUrl(c.req.raw);
+  
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'ConectaImpacto API',
+      version: '1.0.0',
+      description: `
 # 🌟 API de Procesamiento de Documentos y Gmail
 
 API completa para ONGs e instituciones de impacto social que automatiza:
@@ -75,72 +107,75 @@ API completa para ONGs e instituciones de impacto social que automatiza:
 ## 📖 Documentación
 
 Visita [/docs](/docs) para la documentación interactiva completa.
-    `.trim(),
-  },
-  servers: [
-    {
-      url: `http://localhost:${process.env.PORT || 3223}`,
-      description: 'Servidor de desarrollo',
+
+**🌐 Servidor actual**: ${serverUrl}
+      `.trim(),
     },
-    {
-      url: 'https://api.conectaimpacto.org',
-      description: 'Servidor de producción',
-    },
-  ],
-  tags: [
-    {
-      name: '📧 Mail',
-      description: 'Gestión completa de correos electrónicos con Gmail',
-    },
-    {
-      name: '📧 Mail - Autenticación',
-      description: 'Endpoints para autenticación OAuth2 con Gmail',
-    },
-    {
-      name: '📧 Mail - Operaciones',
-      description: 'Envío y gestión de correos electrónicos',
-    },
-    {
-      name: '📧 Mail - Webhooks',
-      description: 'Configuración de webhooks para notificaciones en tiempo real',
-    },
-    {
-      name: '📧 Mail - Filtros',
-      description: 'CRUD de filtros de correo personalizados',
-    },
-    {
-      name: '📧 Mail - Configuración',
-      description: 'Configuración de plantillas y ajustes',
-    },
-    {
-      name: '📊 Excel',
-      description: 'Procesamiento y extracción de datos de archivos Excel',
-    },
-    {
-      name: '📊 Excel - Procesamiento',
-      description: 'Extracción de datos de hojas de cálculo',
-    },
-    {
-      name: '📊 Excel - Configuración',
-      description: 'Gestión de plantillas por defecto',
-    },
-    {
-      name: '📄 PDF',
-      description: 'Análisis de documentos PDF con IA',
-    },
-    {
-      name: '📄 PDF - Procesamiento',
-      description: 'Extracción de información de PDFs usando OpenAI Vision API',
-    },
-    {
-      name: '📄 PDF - Configuración',
-      description: 'Gestión de plantillas por defecto para PDFs',
-    },
-    {
-      name: '📋 Templates',
-      description: 'CRUD de plantillas de extracción de datos para correos, Excel y PDFs',
-    },
-  ],
+    servers: [
+      {
+        url: serverUrl,
+        description: 'Servidor actual (detectado automáticamente)',
+      },
+      {
+        url: `http://localhost:${process.env.PORT || 3223}`,
+        description: 'Servidor local (desarrollo)',
+      }
+    ],
+    tags: [
+      {
+        name: '📧 Mail',
+        description: 'Gestión completa de correos electrónicos con Gmail',
+      },
+      {
+        name: '📧 Mail - Autenticación',
+        description: 'Endpoints para autenticación OAuth2 con Gmail',
+      },
+      {
+        name: '📧 Mail - Operaciones',
+        description: 'Envío y gestión de correos electrónicos',
+      },
+      {
+        name: '📧 Mail - Webhooks',
+        description: 'Configuración de webhooks para notificaciones en tiempo real',
+      },
+      {
+        name: '📧 Mail - Filtros',
+        description: 'CRUD de filtros de correo personalizados',
+      },
+      {
+        name: '📧 Mail - Configuración',
+        description: 'Configuración de plantillas y ajustes',
+      },
+      {
+        name: '📊 Excel',
+        description: 'Procesamiento y extracción de datos de archivos Excel',
+      },
+      {
+        name: '📊 Excel - Procesamiento',
+        description: 'Extracción de datos de hojas de cálculo',
+      },
+      {
+        name: '📊 Excel - Configuración',
+        description: 'Gestión de plantillas por defecto',
+      },
+      {
+        name: '📄 PDF',
+        description: 'Análisis de documentos PDF con IA',
+      },
+      {
+        name: '📄 PDF - Procesamiento',
+        description: 'Extracción de información de PDFs usando OpenAI Vision API',
+      },
+      {
+        name: '📄 PDF - Configuración',
+        description: 'Gestión de plantillas por defecto para PDFs',
+      },
+      {
+        name: '📋 Templates',
+        description: 'CRUD de plantillas de extracción de datos para correos, Excel y PDFs',
+      },
+    ],
+  };
 });
 
 // Swagger UI
@@ -148,6 +183,7 @@ app.get('/docs', swaggerUI({ url: '/openapi.json' }));
 
 // Configurar puerto desde variables de entorno
 const port = process.env.PORT || 3223;
+
 
 export default {
   port,
