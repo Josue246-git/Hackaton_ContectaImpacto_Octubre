@@ -154,8 +154,20 @@ Content-Type: application/json
 {
   "to": "destinatario@ejemplo.com",
   "subject": "🎉 ¡Nuevo donante registrado!",
+  "body": "Hola, gracias por tu donación de $50"
+}
+```
+
+**Para enviar HTML:**
+```bash
+POST http://localhost:3000/mail/
+Content-Type: application/json
+
+{
+  "to": "destinatario@ejemplo.com",
+  "subject": "🎉 ¡Nuevo donante registrado!",
   "body": "Hola, gracias por tu donación de $50",
-  "isHtml": false
+  "html": "<h1>¡Gracias!</h1><p>Hola, gracias por tu donación de <strong>$50</strong></p>"
 }
 ```
 
@@ -603,14 +615,27 @@ async function authenticateGmail() {
   // El usuario debe abrir la URL y autorizar
 }
 
-// 2. Enviar correo
+// 2. Enviar correo (texto plano)
 async function sendEmail(to: string, subject: string, body: string) {
   const response = await fetch(`${API_BASE_URL}/mail`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ to, subject, body, isHtml: false }),
+    body: JSON.stringify({ to, subject, body }),
+  });
+  
+  return response.json();
+}
+
+// 2b. Enviar correo con HTML (opcional)
+async function sendEmailHTML(to: string, subject: string, body: string, html: string) {
+  const response = await fetch(`${API_BASE_URL}/mail`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ to, subject, body, html }),
   });
   
   return response.json();
@@ -683,11 +708,19 @@ def authenticate_gmail():
     data = response.json()
     print(f"Abre esta URL: {data['authUrl']}")
 
-# 2. Enviar correo
-def send_email(to: str, subject: str, body: str, is_html: bool = False):
+# 2. Enviar correo (texto plano)
+def send_email(to: str, subject: str, body: str):
     response = requests.post(
         f"{API_BASE_URL}/mail",
-        json={"to": to, "subject": subject, "body": body, "isHtml": is_html}
+        json={"to": to, "subject": subject, "body": body}
+    )
+    return response.json()
+
+# 2b. Enviar correo con HTML (opcional)
+def send_email_html(to: str, subject: str, body: str, html: str):
+    response = requests.post(
+        f"{API_BASE_URL}/mail",
+        json={"to": to, "subject": subject, "body": body, "html": html}
     )
     return response.json()
 
