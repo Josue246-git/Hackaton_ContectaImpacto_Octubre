@@ -5,7 +5,6 @@ module.exports = {
             script: "bun",
             args: "run start",
             cwd: "./backend",
-            interpreter: "fish",
             watch: true,
             ignore_watch: ["node_modules"]
         }
