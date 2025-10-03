@@ -55,23 +55,27 @@ const getServerUrl = (request?: Request) => {
   if (process.env.DOMAIN) {
     return process.env.DOMAIN.startsWith('http') 
       ? process.env.DOMAIN 
-      : `https://${process.env.DOMAIN}`;
+      : `http://${process.env.DOMAIN}`; // Default to HTTP, not HTTPS
   }
   
-  // 2. Si hay un host específico configurado
-  if (process.env.HOST && process.env.HOST !== '0.0.0.0') {
-    const protocol = process.env.HTTPS === 'true' ? 'https' : 'http';
-    return `${protocol}://${process.env.HOST}:${process.env.PORT || 3223}`;
-  }
-  
-  // 3. Detectar desde la petición si está disponible
+  // 2. Detectar desde la petición si está disponible
   if (request) {
     const host = request.headers.get('host');
-    const protocol = request.headers.get('x-forwarded-proto') || 
-                    (host?.includes('localhost') ? 'http' : 'https');
+    const forwardedProto = request.headers.get('x-forwarded-proto');
+    
+    // Solo usar HTTPS si está explícitamente configurado
+    const isHttps = process.env.HTTPS === 'true' || forwardedProto === 'https';
+    const protocol = isHttps ? 'https' : 'http'; // Default to HTTP
+    
     if (host) {
       return `${protocol}://${host}`;
     }
+  }
+  
+  // 3. Si hay un host específico configurado
+  if (process.env.HOST && process.env.HOST !== '0.0.0.0') {
+    const protocol = process.env.HTTPS === 'true' ? 'https' : 'http';
+    return `${protocol}://${process.env.HOST}:${process.env.PORT || 3223}`;
   }
   
   // 4. Fallback a localhost
