@@ -11,7 +11,7 @@ async function initializeAuth() {
   auth = new google.auth.OAuth2(
     credentials.web.client_id,
     credentials.web.client_secret,
-    process.env.GMAIL_REDIRECT_URI || 'http://localhost:3000/mail/oauth2callback'
+    process.env.GMAIL_REDIRECT_URI || 'http://localhost:3223/mail/oauth2callback'
   );
 
   // Listener para guardar los tokens cuando se renuevan

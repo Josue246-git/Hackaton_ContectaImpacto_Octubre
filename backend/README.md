@@ -87,13 +87,13 @@ Crea un archivo `.env` en la raíz del proyecto:
 # Gmail OAuth2
 GMAIL_CLIENT_ID=tu-client-id.apps.googleusercontent.com
 GMAIL_CLIENT_SECRET=tu-client-secret
-GMAIL_REDIRECT_URI=http://localhost:3000/mail/oauth2callback
+GMAIL_REDIRECT_URI=http://localhost:3223/mail/oauth2callback
 
 # OpenAI (para PDF)
 OPENAI_API_KEY=sk-...
 
 # Puerto del servidor
-PORT=3000
+PORT=3223
 ```
 
 ### 2. Iniciar el Servidor
@@ -106,11 +106,11 @@ bun run dev
 bun run start
 ```
 
-El servidor estará disponible en: **http://localhost:3000**
+El servidor estará disponible en: **http://localhost:3223**
 
 ### 3. Ver la Documentación
 
-Abre en tu navegador: **http://localhost:3000/docs**
+Abre en tu navegador: **http://localhost:3223/docs**
 
 ---
 
@@ -123,7 +123,7 @@ Abre en tu navegador: **http://localhost:3000/docs**
 #### 1️⃣ Iniciar OAuth2
 
 ```bash
-GET http://localhost:3000/mail/login
+GET http://localhost:3223/mail/login
 ```
 
 **Respuesta:**
@@ -140,7 +140,7 @@ GET http://localhost:3000/mail/login
 
 Google redirigirá automáticamente a:
 ```
-http://localhost:3000/mail/oauth2callback?code=...
+http://localhost:3223/mail/oauth2callback?code=...
 ```
 
 ✅ Los tokens se guardan automáticamente.
@@ -148,7 +148,7 @@ http://localhost:3000/mail/oauth2callback?code=...
 ### Enviar Correos
 
 ```bash
-POST http://localhost:3000/mail/
+POST http://localhost:3223/mail/
 Content-Type: application/json
 
 {
@@ -160,7 +160,7 @@ Content-Type: application/json
 
 **Para enviar HTML:**
 ```bash
-POST http://localhost:3000/mail/
+POST http://localhost:3223/mail/
 Content-Type: application/json
 
 {
@@ -184,7 +184,7 @@ Content-Type: application/json
 #### 1️⃣ Configurar URL de Webhook Personalizado
 
 ```bash
-POST http://localhost:3000/mail/custom-webhook
+POST http://localhost:3223/mail/custom-webhook
 Content-Type: application/json
 
 {
@@ -195,7 +195,7 @@ Content-Type: application/json
 #### 2️⃣ Crear Filtro de Correos
 
 ```bash
-POST http://localhost:3000/mail/filters
+POST http://localhost:3223/mail/filters
 Content-Type: application/json
 
 {
@@ -236,10 +236,10 @@ Tu servidor recibirá:
 
 ```bash
 # Listar todos los filtros
-GET http://localhost:3000/mail/filters
+GET http://localhost:3223/mail/filters
 
 # Actualizar un filtro
-PUT http://localhost:3000/mail/filters/1
+PUT http://localhost:3223/mail/filters/1
 Content-Type: application/json
 
 {
@@ -248,7 +248,7 @@ Content-Type: application/json
 }
 
 # Eliminar un filtro
-DELETE http://localhost:3000/mail/filters/1
+DELETE http://localhost:3223/mail/filters/1
 ```
 
 ---
@@ -258,7 +258,7 @@ DELETE http://localhost:3000/mail/filters/1
 ### Procesar Archivo Excel
 
 ```bash
-POST http://localhost:3000/excel
+POST http://localhost:3223/excel
 Content-Type: multipart/form-data
 
 file: [seleccionar archivo .xlsx]
@@ -282,7 +282,7 @@ templateId: template-excel-1 (opcional)
 ### Configurar Plantilla por Defecto
 
 ```bash
-POST http://localhost:3000/excel/default-template
+POST http://localhost:3223/excel/default-template
 Content-Type: application/json
 
 {
@@ -293,7 +293,7 @@ Content-Type: application/json
 ### Obtener Plantilla por Defecto
 
 ```bash
-GET http://localhost:3000/excel/default-template
+GET http://localhost:3223/excel/default-template
 ```
 
 **Respuesta:**
@@ -311,7 +311,7 @@ GET http://localhost:3000/excel/default-template
 ### Procesar Archivo PDF con IA
 
 ```bash
-POST http://localhost:3000/pdf
+POST http://localhost:3223/pdf
 Content-Type: multipart/form-data
 
 file: [seleccionar archivo .pdf]
@@ -335,7 +335,7 @@ templateId: template-pdf-recibos (opcional)
 ### Configurar Plantilla por Defecto
 
 ```bash
-POST http://localhost:3000/pdf/default-template
+POST http://localhost:3223/pdf/default-template
 Content-Type: application/json
 
 {
@@ -350,7 +350,7 @@ Content-Type: application/json
 ### Listar Plantillas
 
 ```bash
-GET http://localhost:3000/templates
+GET http://localhost:3223/templates
 ```
 
 **Respuesta:**
@@ -385,13 +385,13 @@ GET http://localhost:3000/templates
 ### Obtener Plantilla por ID
 
 ```bash
-GET http://localhost:3000/templates/template_1696234567890_abc123
+GET http://localhost:3223/templates/template_1696234567890_abc123
 ```
 
 ### Crear Nueva Plantilla
 
 ```bash
-POST http://localhost:3000/templates
+POST http://localhost:3223/templates
 Content-Type: application/json
 
 {
@@ -458,7 +458,7 @@ Content-Type: application/json
 ### Actualizar Plantilla
 
 ```bash
-PUT http://localhost:3000/templates/template_1696234567890_abc123
+PUT http://localhost:3223/templates/template_1696234567890_abc123
 Content-Type: application/json
 
 {
@@ -486,7 +486,7 @@ Content-Type: application/json
 ### Eliminar Plantilla
 
 ```bash
-DELETE http://localhost:3000/templates/template_1696234567890_abc123
+DELETE http://localhost:3223/templates/template_1696234567890_abc123
 ```
 
 **Respuesta:**
@@ -511,7 +511,7 @@ DELETE http://localhost:3000/templates/template_1696234567890_abc123
 
 ```bash
 # 1. Iniciar OAuth
-curl http://localhost:3000/mail/login
+curl http://localhost:3223/mail/login
 
 # 2. Abrir la URL que devuelve
 # 3. Autorizar la aplicación
@@ -520,7 +520,7 @@ curl http://localhost:3000/mail/login
 #### **Paso 2: Crear Plantilla de Extracción**
 
 ```bash
-POST http://localhost:3000/templates
+POST http://localhost:3223/templates
 Content-Type: application/json
 
 {
@@ -561,7 +561,7 @@ Content-Type: application/json
 
 ```bash
 # Configurar URL donde recibirás los datos
-POST http://localhost:3000/mail/custom-webhook
+POST http://localhost:3223/mail/custom-webhook
 Content-Type: application/json
 
 {
@@ -572,7 +572,7 @@ Content-Type: application/json
 #### **Paso 4: Crear Filtro**
 
 ```bash
-POST http://localhost:3000/mail/filters
+POST http://localhost:3223/mail/filters
 Content-Type: application/json
 
 {
@@ -588,7 +588,7 @@ Content-Type: application/json
 #### **Paso 5: Activar Webhook de Gmail**
 
 ```bash
-POST http://localhost:3000/mail/watch
+POST http://localhost:3223/mail/watch
 ```
 
 ✅ **¡Listo!** Ahora cuando llegue un correo con "Nueva donación", automáticamente:
@@ -604,7 +604,7 @@ POST http://localhost:3000/mail/watch
 
 ```typescript
 // Configuración base
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = 'http://localhost:3223';
 
 // 1. Autenticar con Gmail
 async function authenticateGmail() {
@@ -700,7 +700,7 @@ console.log('Análisis PDF:', pdfResult.markdown);
 import requests
 from typing import Optional
 
-API_BASE_URL = "http://localhost:3000"
+API_BASE_URL = "http://localhost:3223"
 
 # 1. Autenticar
 def authenticate_gmail():
@@ -763,10 +763,10 @@ print("Análisis:", pdf_result['markdown'])
 
 ```bash
 # Autenticar
-curl http://localhost:3000/mail/login
+curl http://localhost:3223/mail/login
 
 # Enviar correo
-curl -X POST http://localhost:3000/mail \
+curl -X POST http://localhost:3223/mail \
   -H "Content-Type: application/json" \
   -d '{
     "to": "juan@ejemplo.com",
@@ -775,17 +775,17 @@ curl -X POST http://localhost:3000/mail \
   }'
 
 # Procesar Excel
-curl -X POST http://localhost:3000/excel \
+curl -X POST http://localhost:3223/excel \
   -F "file=@datos.xlsx" \
   -F "templateId=template-excel-1"
 
 # Procesar PDF
-curl -X POST http://localhost:3000/pdf \
+curl -X POST http://localhost:3223/pdf \
   -F "file=@recibo.pdf" \
   -F "templateId=template-recibos"
 
 # Crear filtro
-curl -X POST http://localhost:3000/mail/filters \
+curl -X POST http://localhost:3223/mail/filters \
   -H "Content-Type: application/json" \
   -d '{
     "nombre": "Donaciones",
@@ -802,7 +802,7 @@ curl -X POST http://localhost:3000/mail/filters \
 
 Accede a la documentación interactiva completa en:
 
-👉 **http://localhost:3000/docs**
+👉 **http://localhost:3223/docs**
 
 Aquí podrás:
 - ✅ Ver todos los endpoints disponibles
@@ -814,7 +814,7 @@ Aquí podrás:
 
 Descarga la especificación OpenAPI en:
 
-👉 **http://localhost:3000/openapi.json**
+👉 **http://localhost:3223/openapi.json**
 
 Úsala para:
 - Generar SDKs automáticamente
@@ -832,7 +832,7 @@ Los webhooks te permiten recibir notificaciones en tiempo real cuando llegan cor
 #### 1. Configurar URL
 
 ```bash
-POST http://localhost:3000/mail/custom-webhook
+POST http://localhost:3223/mail/custom-webhook
 Content-Type: application/json
 
 {
@@ -843,7 +843,7 @@ Content-Type: application/json
 #### 2. Crear Filtro con Plantilla
 
 ```bash
-POST http://localhost:3000/mail/filters
+POST http://localhost:3223/mail/filters
 Content-Type: application/json
 
 {
@@ -922,7 +922,7 @@ Crea un archivo `.env` con:
 # ===== Gmail OAuth2 =====
 GMAIL_CLIENT_ID=tu-client-id.apps.googleusercontent.com
 GMAIL_CLIENT_SECRET=tu-client-secret
-GMAIL_REDIRECT_URI=http://localhost:3000/mail/oauth2callback
+GMAIL_REDIRECT_URI=http://localhost:3223/mail/oauth2callback
 
 # ===== OpenAI (para PDF) =====
 OPENAI_API_KEY=sk-proj-...
@@ -943,7 +943,7 @@ CUSTOM_WEBHOOK_URL=https://tu-servidor.com/webhook
 4. Ve a **Credenciales** → **Crear credenciales** → **ID de cliente OAuth 2.0**
 5. Configura:
    - Tipo: **Aplicación web**
-   - URI de redirección: `http://localhost:3000/mail/oauth2callback`
+   - URI de redirección: `http://localhost:3223/mail/oauth2callback`
 6. Copia el **Client ID** y **Client Secret**
 
 ### Obtener API Key de OpenAI
@@ -1036,7 +1036,7 @@ Este proyecto está bajo la licencia MIT.
 ## 🆘 Soporte
 
 - 📧 Email: soporte@conectaimpacto.org
-- 📖 Documentación: http://localhost:3000/docs
+- 📖 Documentación: http://localhost:3223/docs
 - 🐛 Issues: https://github.com/AndresGaibor/hackathon-conectaimpacto/issues
 
 ---
@@ -1045,7 +1045,7 @@ Este proyecto está bajo la licencia MIT.
 
 1. ✅ Configura tus credenciales en `.env`
 2. ✅ Ejecuta `bun run dev`
-3. ✅ Abre http://localhost:3000/docs
+3. ✅ Abre http://localhost:3223/docs
 4. ✅ ¡Empieza a automatizar tus procesos!
 
 ---

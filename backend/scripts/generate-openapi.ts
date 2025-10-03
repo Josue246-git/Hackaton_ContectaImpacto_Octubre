@@ -1,4 +1,4 @@
-import app from '../src/index';
+import appModule from '../src/index';
 
 async function generateOpenAPISpec() {
   const port = 3001; // Use a different port to avoid conflicts
@@ -6,7 +6,7 @@ async function generateOpenAPISpec() {
   try {
     // Start the server temporarily
     const server = Bun.serve({
-      fetch: app.fetch,
+      fetch: appModule.fetch,
       port,
     });
 

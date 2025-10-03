@@ -16,7 +16,7 @@ export const OAuthCredentialsSchema = z.object({
   web: z.object({
     client_id: z.string().openapi({ example: '123456789.apps.googleusercontent.com' }),
     client_secret: z.string().openapi({ example: 'GOCSPX-...' }),
-    redirect_uris: z.array(z.string()).openapi({ example: ['http://localhost:3000/mail/oauth2callback'] }),
+    redirect_uris: z.array(z.string()).openapi({ example: ['http://localhost:3223/mail/oauth2callback'] }),
   }),
 }).openapi('OAuthCredentials');
 

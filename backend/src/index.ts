@@ -1,10 +1,14 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { swaggerUI } from '@hono/swagger-ui';
+import { config } from 'dotenv';
 import { mailRouter } from './mail/mail.router';
 import { processExcelFile } from './excel/excel';
 import { excelRouter } from './excel/excel.router';
 import { templatesRouter } from './extraction/templates.router';
 import { pdfRouter } from './pdf/pdf.router';
+
+// Cargar variables de entorno
+config();
 
 const app = new OpenAPIHono();
 
@@ -54,7 +58,7 @@ Visita [/docs](/docs) para la documentación interactiva completa.
   },
   servers: [
     {
-      url: 'http://localhost:3000',
+      url: `http://localhost:${process.env.PORT || 3223}`,
       description: 'Servidor de desarrollo',
     },
     {
@@ -121,4 +125,14 @@ Visita [/docs](/docs) para la documentación interactiva completa.
 // Swagger UI
 app.get('/docs', swaggerUI({ url: '/openapi.json' }));
 
-export default app;
+// Configurar puerto desde variables de entorno
+const port = process.env.PORT || 3223;
+
+export default {
+  port,
+  fetch: app.fetch,
+};
+
+console.log(`🚀 Servidor iniciado en http://localhost:${port}`);
+console.log(`📖 Documentación: http://localhost:${port}/docs`);
+console.log(`📄 OpenAPI: http://localhost:${port}/openapi.json`);

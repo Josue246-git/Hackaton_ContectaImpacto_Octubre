@@ -2,7 +2,7 @@
   "name": "backend",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
-    "start": "bun run src/index.ts",
+    "start": "bun run generate:openapi && bun run src/index.ts",
     "generate:openapi": "bun run scripts/generate-openapi.ts"
   },
   "dependencies": {
