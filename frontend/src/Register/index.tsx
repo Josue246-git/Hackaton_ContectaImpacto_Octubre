@@ -1,5 +1,5 @@
 'use client'
-import { Image } from '@heroui/react';
+import Image from 'next/image';
 import RegisterForm from './components/RegisterForm';
 
 const Register = () => {
@@ -10,7 +10,10 @@ const Register = () => {
     >
       <Image
         src='/register.png'
+        width={500}
+        height={500}
         className='sm:w-[35.156vw] sm:h-[35.156vw] w-[50vw] h-[50vw]'
+        alt="Register illustration"
       />
       <section className='flex flex-col justify-center items-center gap-8'>
         <div className='w-full flex flex-col items-center sm:items-start'>

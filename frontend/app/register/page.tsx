@@ -1,5 +1,5 @@
 
-import Register from '@/src/Register';
+import Register from '@/Register';
 import React from 'react';
 
 const page = () => {

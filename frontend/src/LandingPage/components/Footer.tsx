@@ -1,7 +1,8 @@
 import React from 'react';
 import Section from './Section';
 import { Code2, Github, Instagram, Linkedin } from 'lucide-react';
-import { Button, Link } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const Footer = () => {
   return (
@@ -25,13 +26,13 @@ const Footer = () => {
               variant="ghost"
               size="sm"
               className="text-muted-foreground hover:text-primary"
-              as={Link}
-              href="https://github.com/Freddyz5/stack-lab"
-              target='_blank'
+              asChild
             >
-              <Github className="h-4 w-4" />
+              <Link href="https://github.com/Freddyz5/stack-lab" target='_blank'>
+                <Github className="h-4 w-4" />
+              </Link>
             </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-accent" isDisabled>
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-accent" disabled>
               Documentación
             </Button>
           </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@heroui/react';
+import { Button } from '@/components/ui/button';
 import CustomInput from '../../shared/components/form/CustomInput';
 import { Field, FormikProvider, useFormik } from 'formik';
 import { AtSign, Eye, EyeClosed, Lock, CircleUser } from 'lucide-react';
@@ -163,11 +163,9 @@ const RegisterForm = () => {
 
         <Button
           size="lg"
-          radius="full"
-          className="w-full mt-10 font-bold"
-          onPress={() => registerSubmit.handleSubmit()}
-          isDisabled={isPending}
-          color="primary"
+          className="w-full mt-10 font-bold rounded-full bg-primary hover:bg-primary/90"
+          onClick={() => registerSubmit.handleSubmit()}
+          disabled={isPending}
         >
           Crear mi cuenta
         </Button>

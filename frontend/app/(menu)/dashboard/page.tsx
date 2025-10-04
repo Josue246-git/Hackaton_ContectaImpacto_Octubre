@@ -1,4 +1,4 @@
-import Dashboard from "@/src/Dashboard";
+import Dashboard from "@/Dashboard";
 
 const page = () => {
   return <Dashboard />;

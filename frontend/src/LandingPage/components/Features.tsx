@@ -1,7 +1,7 @@
 import React from 'react';
 import Section from './Section';
 import { BookOpen, Code2, Database, Layers, LockKeyhole, Settings, Users, Zap } from 'lucide-react';
-import { Card, CardHeader } from '@heroui/react';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 
 const Features = () => {
 
@@ -15,105 +15,117 @@ const Features = () => {
           </p>
         </div>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg"
-                style={{ backgroundColor: "#f72585" }}
-              >
-                <Zap className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "#f72585" }}
+                >
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-primary font-semibold">Experimentación Libre</h3>
               </div>
-              <h1 className="text-primary pl-3">Experimentación Libre</h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Prueba nuevas ideas, rompe cosas y aprende de los errores sin presión de producción.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
 
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg"
-                style={{ backgroundColor: "#7209b7" }}
-              >
-                <Layers className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "#7209b7" }}
+                >
+                  <Layers className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-secondary font-semibold">Arquitectura Hexagonal</h3>
               </div>
-              <h1 className="text-secondary pl-3">Arquitectura Hexagonal</h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Explora patrones de diseño que separan la lógica de negocio de los detalles técnicos.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
 
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg"
-                style={{ backgroundColor: "#4361ee" }}
-              >
-                <Code2 className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "#4361ee" }}
+                >
+                  <Code2 className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-accent font-semibold">GraphQL Moderno</h3>
               </div>
-              <h1 className="text-accent pl-3">GraphQL Moderno</h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Domina las consultas eficientes, subscripciones en tiempo real y el ecosistema GraphQL.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
 
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg"
-                style={{ backgroundColor: "#4cc9f0" }}
-              >
-                <Database className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "#4cc9f0" }}
+                >
+                  <Database className="h-6 w-6 text-white" />
+                </div>
+                <h3 style={{ color: "#4cc9f0" }} className="font-semibold">PostgreSQL + ORM</h3>
               </div>
-              <h1 style={{ color: "#4cc9f0" }} className="pl-3">PostgreSQL + ORM</h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Experimenta con Prisma y Drizzle para manejar datos de forma eficiente y type-safe.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
 
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg"
-                style={{ backgroundColor: "#3a0ca3" }}
-              >
-                <BookOpen className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "#3a0ca3" }}
+                >
+                  <BookOpen className="h-6 w-6 text-white" />
+                </div>
+                <h3 style={{ color: "#3a0ca3" }} className="font-semibold">Aprendizaje Práctico</h3>
               </div>
-              <h1 style={{ color: "#3a0ca3" }} className="pl-3">Aprendizaje Práctico</h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Cada experimento incluye documentación, ejemplos y casos de uso reales.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
 
-          <Card className="border-border/50 bg-card/50 backdrop-blur p-5">
+          <Card className="border-border/50 bg-card/50 backdrop-blur">
             <CardHeader>
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-r from-[#f72585] to-[#7209b7]">
-                <Users className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-r from-[#f72585] to-[#7209b7]">
+                  <Users className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="bg-gradient-to-r from-[#f72585] to-[#7209b7] bg-clip-text font-semibold">
+                  Colaboración en Equipo
+                </h3>
               </div>
-              <h1 className="bg-gradient pl-3-to-r from-[#f72585] to-[#7209b7] bg-clip-text pl-3">
-                Colaboración en Equipo
-              </h1>
             </CardHeader>
-            <div>
-              <div>
+            <CardContent>
+              <p>
                 Comparte conocimientos, revisa código y crece junto al equipo de desarrollo.
-              </div>
-            </div>
+              </p>
+            </CardContent>
           </Card>
         </div>
       </div>

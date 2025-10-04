@@ -1,4 +1,6 @@
-import { Badge, Button, Link } from '@heroui/react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import React from 'react';
 import '../styles/styles.css';
 import Section from './Section';
@@ -10,7 +12,9 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-[#7209b7] via-[#3a0ca3] to-[#4361ee] opacity-10" />
       <div className="container relative">
         <div className="mx-auto max-w-4xl text-center">
-          <Badge className="mb-6 bg-primary/10 text-primary border-primary/20" content="🚀 Experimenta sin límites"><></></Badge>
+          <Badge className="mb-6 bg-primary/10 text-primary border-primary/20">
+            🚀 Experimenta sin límites
+          </Badge>
           <h1 className="text-4xl font-bold tracking-tight sm:text-6xl md:text-7xl">
             <span className="bg-gradient-to-r from-[#f72585] via-[#7209b7] to-[#4361ee] bg-clip-text text-transparent">
               Stack Lab
@@ -35,21 +39,23 @@ const Hero = () => {
             <Button
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
-              as={Link}
-              href="login"
+              asChild
             >
-              Comenzar a Experimentar
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <Link href="/login" className="flex items-center">
+                Comenzar a Experimentar
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
             <Button
-              variant="bordered"
+              variant="outline"
               size="lg"
               className="border-accent text-accent hover:bg-accent hover:text-accent-foreground bg-transparent"
-              as={Link}
-              href="https://github.com/Freddyz5/stack-lab"
+              asChild
             >
-              <Github className="mr-2 h-4 w-4" />
-              Ver Repositorio
+              <Link href="https://github.com/Freddyz5/stack-lab" className="flex items-center">
+                <Github className="mr-2 h-4 w-4" />
+                Ver Repositorio
+              </Link>
             </Button>
           </div>
         </div>

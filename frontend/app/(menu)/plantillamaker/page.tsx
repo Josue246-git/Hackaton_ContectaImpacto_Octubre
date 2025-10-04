@@ -1,4 +1,4 @@
-import PlantillaMaker from "@/src/PlantillaMaker";
+import PlantillaMaker from "@/PlantillaMaker";
 
 const page = () => {
   return <PlantillaMaker />;

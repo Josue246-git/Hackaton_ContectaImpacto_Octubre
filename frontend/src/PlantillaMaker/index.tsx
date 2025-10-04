@@ -1,8 +1,9 @@
 'use client';
 import React, { useState } from 'react';
-import { Select, SelectItem, Button } from '@heroui/react';
-import CustomHeroInput from '@/shared/components/form/CustomHeroInput';
-import CustomHeroTextarea from '@/shared/components/form/CustomHeroTextarea';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface Indicador {
@@ -84,20 +85,31 @@ const PlantillaMaker = () => {
           <div>
             <h2 className="text-3xl font-bold mb-8 text-gray-900">Información General</h2>
             <div className="space-y-6">
-              <CustomHeroInput
-                label="Nombre de la Plantilla"
-                placeholder="Ej: Reporte Mensual de Ventas"
-                value={nombrePlantilla}
-                onChange={(e) => setNombrePlantilla(e.target.value)}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="nombre-plantilla" className="text-sm font-medium">
+                  Nombre de la Plantilla
+                </Label>
+                <Input
+                  id="nombre-plantilla"
+                  placeholder="Ej: Reporte Mensual de Ventas"
+                  value={nombrePlantilla}
+                  onChange={(e) => setNombrePlantilla(e.target.value)}
+                />
+              </div>
 
-              <CustomHeroTextarea
-                label="Descripción"
-                placeholder="Una breve descripción de para qué se utiliza esta plantilla."
-                value={descripcion}
-                onChange={(e) => setDescripcion(e.target.value)}
-                rows={4}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="descripcion" className="text-sm font-medium">
+                  Descripción
+                </Label>
+                <textarea
+                  id="descripcion"
+                  placeholder="Una breve descripción de para qué se utiliza esta plantilla."
+                  value={descripcion}
+                  onChange={(e) => setDescripcion(e.target.value)}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
             </div>
           </div>
 
@@ -114,62 +126,64 @@ const PlantillaMaker = () => {
                   className="flex items-end gap-4 p-6 bg-gray-50 rounded-2xl"
                 >
                   <div className="grid grid-cols-3 gap-4 flex-grow">
-                    <Input
-                      label="Nombre"
-                      placeholder="Ej: Ingresos"
-                      variant="flat"
-                      value={indicador.nombre}
-                      onChange={(e) => actualizarIndicador(indicador.id, 'nombre', e.target.value)}
-                      labelPlacement="outside"
-                      classNames={{
-                        label: "text-sm font-medium text-gray-700 mb-2",
-                        input: "text-gray-900",
-                        inputWrapper: "bg-white border-0"
-                      }}
-                    />
-                    <Select
-                      label="Tipo"
-                      variant="flat"
-                      selectedKeys={[indicador.tipo]}
-                      onChange={(e) => actualizarIndicador(indicador.id, 'tipo', e.target.value)}
-                      labelPlacement="outside"
-                      classNames={{
-                        label: "text-sm font-medium text-gray-700 mb-2",
-                        value: "text-gray-900",
-                        trigger: "bg-white border-0"
-                      }}
-                    >
-                      {tiposIndicador.map((tipo) => (
-                        <SelectItem key={tipo.key}>
-                          {tipo.label}
-                        </SelectItem>
-                      ))}
-                    </Select>
-                    <Select
-                      label="Eje"
-                      variant="flat"
-                      selectedKeys={[indicador.eje]}
-                      onChange={(e) => actualizarIndicador(indicador.id, 'eje', e.target.value)}
-                      labelPlacement="outside"
-                      classNames={{
-                        label: "text-sm font-medium text-gray-700 mb-2",
-                        value: "text-gray-900",
-                        trigger: "bg-white border-0"
-                      }}
-                    >
-                      {ejesIndicador.map((eje) => (
-                        <SelectItem key={eje.key}>
-                          {eje.label}
-                        </SelectItem>
-                      ))}
-                    </Select>
+                    <div className="space-y-2">
+                      <Label htmlFor={`nombre-${indicador.id}`} className="text-sm font-medium">
+                        Nombre
+                      </Label>
+                      <Input
+                        id={`nombre-${indicador.id}`}
+                        placeholder="Ej: Ingresos"
+                        value={indicador.nombre}
+                        onChange={(e) => actualizarIndicador(indicador.id, 'nombre', e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`tipo-${indicador.id}`} className="text-sm font-medium">
+                        Tipo
+                      </Label>
+                      <Select
+                        value={indicador.tipo}
+                        onValueChange={(value) => actualizarIndicador(indicador.id, 'tipo', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar tipo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {tiposIndicador.map((tipo) => (
+                            <SelectItem key={tipo.key} value={tipo.key}>
+                              {tipo.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`eje-${indicador.id}`} className="text-sm font-medium">
+                        Eje
+                      </Label>
+                      <Select
+                        value={indicador.eje}
+                        onValueChange={(value) => actualizarIndicador(indicador.id, 'eje', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar eje" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ejesIndicador.map((eje) => (
+                            <SelectItem key={eje.key} value={eje.key}>
+                              {eje.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   <Button
-                    isIconOnly
-                    variant="light"
+                    size="icon"
+                    variant="ghost"
                     onClick={() => eliminarIndicador(indicador.id)}
                     disabled={indicadores.length === 1}
-                    className="text-gray-400 hover:text-red-500 min-w-12 h-12"
+                    className="text-gray-400 hover:text-red-500"
                   >
                     <Trash2 size={22} />
                   </Button>
@@ -180,11 +194,11 @@ const PlantillaMaker = () => {
             {/* Agregar Indicador */}
             <Button
               onClick={agregarIndicador}
-              variant="bordered"
+              variant="outline"
               size="lg"
               className="mt-6 w-full border-2 border-dashed border-gray-300 bg-transparent hover:border-gray-400 text-gray-600 hover:text-gray-800 h-14"
-              startContent={<Plus size={22} />}
             >
+              <Plus size={22} className="mr-2" />
               Agregar Indicador
             </Button>
           </div>
@@ -196,7 +210,7 @@ const PlantillaMaker = () => {
           <div className="flex justify-end gap-4">
             <Button
               size="lg"
-              variant="flat"
+              variant="outline"
               onClick={handleCancelar}
               className="px-8 text-base bg-gray-100 text-gray-700 hover:bg-gray-200"
             >
@@ -205,7 +219,7 @@ const PlantillaMaker = () => {
             <Button
               size="lg"
               onClick={handleGuardar}
-              className="px-8 text-base bg-primary text-white hover:bg-primary-600 shadow-lg"
+              className="px-8 text-base bg-primary text-white hover:bg-primary/90"
             >
               Guardar Plantilla
             </Button>

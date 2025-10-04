@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Link } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { Code2, Github } from 'lucide-react';
 
 const Header = () => {
@@ -23,15 +24,15 @@ const Header = () => {
             Aprendizaje
           </a>
           <Button
-            variant="bordered"
+            variant="outline"
             size="sm"
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
-            as={Link}
-            href="https://github.com/Freddyz5/stack-lab"
-            target='_blank'
+            asChild
           >
-            <Github className="mr-2 h-4 w-4" />
-            GitHub
+            <Link href="https://github.com/Freddyz5/stack-lab" target='_blank' className="flex items-center">
+              <Github className="mr-2 h-4 w-4" />
+              GitHub
+            </Link>
           </Button>
         </nav>
       </div>

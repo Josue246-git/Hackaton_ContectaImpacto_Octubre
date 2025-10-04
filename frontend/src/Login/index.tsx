@@ -1,6 +1,8 @@
 'use client'
 import React, { useEffect, useState } from 'react';
-import { Button, Image, Link } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import Image from 'next/image';
 import CustomInput from '../shared/components/form/CustomInput';
 import { AtSign, Eye, EyeClosed, Lock } from 'lucide-react';
 import { Field, FormikProvider, useFormik } from 'formik';
@@ -60,7 +62,6 @@ const Login = () => {
               type="email"
               placeholder="Email"
               component={CustomInput}
-              
               startContent={
                 <AtSign className="w-6 text-secondary"/>
               }
@@ -69,7 +70,7 @@ const Login = () => {
                 registerSubmit.touched.email
               }
               errorMessage={registerSubmit.errors.email}
-              color='secondary'
+              className="border-secondary"
             />
 
             <Field
@@ -94,16 +95,12 @@ const Login = () => {
                 registerSubmit.touched.password
               }
               errorMessage={registerSubmit.errors.password}
-              color='secondary'
+              className="border-secondary"
             />
             <div className='w-full flex justify-center font-thin text-sm'>
               <Link
                 href="/passwordRecovery"
-                size="md"
-                color="foreground"
-                underline="hover"
-                className='hover:text-default'
-                isDisabled
+                className='hover:text-default text-muted-foreground'
               >
                 Olvidaste la contraseña
               </Link>
@@ -111,11 +108,9 @@ const Login = () => {
 
             <Button
               size="lg"
-              radius="full"
-              color='primary'
-              className="w-full mt-10 font-bold"
-              onPress={() => registerSubmit.handleSubmit()}
-              isDisabled={isPending}
+              className="w-full mt-10 font-bold rounded-full bg-primary hover:bg-primary/90"
+              onClick={() => registerSubmit.handleSubmit()}
+              disabled={isPending}
             >
               Iniciar session
             </Button>
@@ -125,9 +120,6 @@ const Login = () => {
           No tienes una cuenta aun? &nbsp;
           <Link
             href="/register"
-            size="sm"
-            color="foreground"
-            underline="hover"
             className='font-extrabold text-default'
           >
             Regístrate
@@ -136,7 +128,10 @@ const Login = () => {
       </section>
       <Image
         src='/login.png'
+        width={500}
+        height={500}
         className='sm:w-[35.156vw] sm:h-[35.156vw] w-[50vw] h-[50vw]'
+        alt="Login illustration"
       />
     </main>
   );

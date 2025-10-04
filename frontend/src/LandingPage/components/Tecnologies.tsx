@@ -1,4 +1,4 @@
-import { Card, CardHeader } from '@heroui/react';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Code2 } from 'lucide-react';
 import React from 'react';
 
@@ -25,7 +25,7 @@ const Tecnologies = () => {
           ].map((tech, index) => (
             <Card
               key={index}
-              className="text-center border-border/50 bg-card/50 backdrop-blur hover:bg-card/80 transition-colors p-5"
+              className="text-center border-border/50 bg-card/50 backdrop-blur hover:bg-card/80 transition-colors"
             >
               <CardHeader className="pb-3 flex flex-col items-center gap-3">
                 <div
@@ -34,13 +34,13 @@ const Tecnologies = () => {
                 >
                   <Code2 className="h-8 w-8 text-white" />
                 </div>
-                <h1 className="text-lg" style={{ color: tech.color }}>
+                <h3 className="text-lg" style={{ color: tech.color }}>
                   {tech.name}
-                </h1>
+                </h3>
               </CardHeader>
-              <div>
-                <div>{tech.desc}</div>
-              </div>
+              <CardContent>
+                <p>{tech.desc}</p>
+              </CardContent>
             </Card>
           ))}
         </div>

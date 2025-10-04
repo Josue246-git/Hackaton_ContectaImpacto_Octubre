@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import React from 'react';
-import { Pagination, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from '@heroui/react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Pagination } from '@/components/ui/pagination';
 import { ColumnDef, SortingState, VisibilityState, flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 
 interface Pagination {
@@ -75,66 +76,60 @@ const DataTable = <TData, TValue>({
   // }, [pagination]);
 
   return (
-		<Table
-			color='default'
-			selectionMode="single"
-			topContent={topContent}
-			topContentPlacement="outside"
-			// bottomContent={bottomContent}
-			// bottomContentPlacement="outside"
-			classNames={{
-				wrapper: ["min-h-[400px]"],
-			}}
-		>
-			<TableHeader>
-				{table.getHeaderGroups().map((headerGroup) => (
-					<React.Fragment key={headerGroup.id}>
-						{headerGroup.headers.map((header) => (
-							<TableColumn key={header.id}>
-								{flexRender(header.column.columnDef.header, header.getContext())}
-							</TableColumn>
+		<div className="space-y-4">
+			{topContent}
+			<div className="rounded-md border min-h-[400px]">
+				<Table>
+					<TableHeader>
+						{table.getHeaderGroups().map((headerGroup) => (
+							<TableRow key={headerGroup.id}>
+								{headerGroup.headers.map((header) => (
+									<TableHead key={header.id}>
+										{flexRender(header.column.columnDef.header, header.getContext())}
+									</TableHead>
+								))}
+							</TableRow>
 						))}
-					</React.Fragment>
-				))}
-			</TableHeader>
-
-			<TableBody className="bg-white" emptyContent={"No users found"}>
-				{isLoading 
-					? <TableRow>
-							<TableCell
-								colSpan={columns.length}
-								className="h-80 text-center">
-								Cargando...
-							</TableCell>
-						</TableRow>
-					: table.getRowModel().rows?.length 
-							? table.getRowModel().rows.map((row) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() && "selected"}
-										onClick={() =>  onRowClick && onRowClick(row.original)}
-										className='cursor-pointer'
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id}>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
-											</TableCell>
-										))}
-									</TableRow>
-								))
-							: <TableRow>
+					</TableHeader>
+					<TableBody>
+						{isLoading
+							? <TableRow>
 									<TableCell
 										colSpan={columns.length}
 										className="h-80 text-center">
-										Sin resultados.
+										Cargando...
 									</TableCell>
 								</TableRow>
-				}
-			</TableBody>
-		</Table>
+							: table.getRowModel().rows?.length
+									? table.getRowModel().rows.map((row) => (
+											<TableRow
+												key={row.id}
+												data-state={row.getIsSelected() && "selected"}
+												onClick={() =>  onRowClick && onRowClick(row.original)}
+												className='cursor-pointer'
+											>
+												{row.getVisibleCells().map((cell) => (
+													<TableCell key={cell.id}>
+														{flexRender(
+															cell.column.columnDef.cell,
+															cell.getContext()
+														)}
+													</TableCell>
+												))}
+											</TableRow>
+										))
+									: <TableRow>
+											<TableCell
+												colSpan={columns.length}
+												className="h-80 text-center">
+												Sin resultados.
+											</TableCell>
+										</TableRow>
+						}
+					</TableBody>
+				</Table>
+			</div>
+		</div>
   );
 };
 

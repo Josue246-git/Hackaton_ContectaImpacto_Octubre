@@ -1,4 +1,4 @@
-import Login from "@/src/Login";
+import Login from "@/Login";
 
 const page = () => {
   return <Login

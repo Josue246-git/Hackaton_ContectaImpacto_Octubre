@@ -1,5 +1,4 @@
 import type { Config } from 'tailwindcss';
-import { heroui } from '@heroui/react';
 
 const config: Config = {
   content: [
@@ -7,7 +6,6 @@ const config: Config = {
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './src/**/*.{js,ts,jsx,tsx,mdx}',
-    '../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
@@ -123,7 +121,7 @@ const config: Config = {
     },
   },
   darkMode: 'class', // aún puedes usar dark mode si lo deseas
-  plugins: [heroui()],
+  plugins: [],
 };
 
 export default config;

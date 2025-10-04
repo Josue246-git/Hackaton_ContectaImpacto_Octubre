@@ -1,4 +1,4 @@
-import SideMenu from '@/src/SideMenu';
+import SideMenu from '@/SideMenu';
 import '../globals.css';
 
 export default function Layout(

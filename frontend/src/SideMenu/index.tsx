@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
-import { Tooltip } from '@heroui/react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
 import { CircleArrowLeft } from 'lucide-react';
 import { useUserStore } from '../shared/store/useUser';
@@ -14,12 +14,13 @@ export default function SideMenu() {
   const clearUserInfo = useUserStore(state => state.clearUserInfo);
   
   return (
-    <aside
-      className={`sticky top-0 h-screen flex flex-col justify-between items-center
-        ${open ? 'w-72' : 'w-20'} transition-all duration-500 ease-in
-        bg-white border-r border-gray-200 shadow-sm
-      `}
-    >
+    <TooltipProvider>
+      <aside
+        className={`sticky top-0 h-screen flex flex-col justify-between items-center
+          ${open ? 'w-72' : 'w-20'} transition-all duration-500 ease-in
+          bg-white border-r border-gray-200 shadow-sm
+        `}
+      >
       <section
         className={`
           w-full h-20 flex items-center gap-1 py-5 px-2
@@ -43,30 +44,29 @@ export default function SideMenu() {
           {links.menuLinks.map((link) => {
             const LinkIcon = link.icon;
             return (
-              <Tooltip
-                key={link.name}
-                content={link.name}
-                placement={"right"}
-                offset={10}
-                color="primary"
-                isDisabled={open}
-                className='text-black'
-              >
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`
-                    max-w-56 flex items-center gap-5 py-2
-                    rounded-full text-gray-700
-                    font-semibold hover:text-primary hover:bg-primary-50
-                    border border-transparent hover:border-primary-100
-                    ${pathname.includes(link.href) && 'text-primary bg-primary-50 border-primary-100'}
-                    ${open ? 'w-full justify-start px-4' : 'w-14 justify-center'}
-                  `}
-                >
-                  <LinkIcon className="w-8"/>
-                  {open && <p className="hidden sm:flex" >{link.name}</p> } 
-                </Link>
+              <Tooltip key={link.name}>
+                <TooltipTrigger asChild>
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className={`
+                      max-w-56 flex items-center gap-5 py-2
+                      rounded-full text-gray-700
+                      font-semibold hover:text-primary hover:bg-primary-50
+                      border border-transparent hover:border-primary-100
+                      ${pathname.includes(link.href) && 'text-primary bg-primary-50 border-primary-100'}
+                      ${open ? 'w-full justify-start px-4' : 'w-14 justify-center'}
+                    `}
+                  >
+                    <LinkIcon className="w-8"/>
+                    {open && <p className="hidden sm:flex" >{link.name}</p> }
+                  </Link>
+                </TooltipTrigger>
+                {!open && (
+                  <TooltipContent side="right" className="text-black">
+                    {link.name}
+                  </TooltipContent>
+                )}
               </Tooltip>
             );
           })}
@@ -88,5 +88,6 @@ export default function SideMenu() {
         {open && <p className="hidden sm:flex" >Cerrar sesión</p> } 
       </Link>
     </aside>
+    </TooltipProvider>
   );
 }

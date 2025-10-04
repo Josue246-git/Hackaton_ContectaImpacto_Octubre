@@ -1,4 +1,5 @@
-import { Button, Link } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { Github } from 'lucide-react';
 import React from 'react';
 
@@ -47,11 +48,12 @@ const Learning = () => {
           <Button
             size="lg"
             className="bg-gradient-to-r from-[#f72585] to-[#7209b7] hover:from-[#f72585]/90 hover:to-[#7209b7]/90 text-white"
-            as={Link}
-            href="https://github.com/Freddyz5/stack-lab"
+            asChild
           >
-            <Github className="mr-2 h-5 w-5" />
-            Explorar el Repositorio
+            <Link href="https://github.com/Freddyz5/stack-lab" className="flex items-center">
+              <Github className="mr-2 h-5 w-5" />
+              Explorar el Repositorio
+            </Link>
           </Button>
         </div>
       </div>
