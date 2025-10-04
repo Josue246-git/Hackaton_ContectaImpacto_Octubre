@@ -17,7 +17,7 @@ const TitleBar = ({ children, moduleName, className } : Props) => {
   const setOpen = useSideBarStore(state => state.setOpen);
 
   return (
-    <header className={`${className} bg-black sticky top-0 h-20 z-10 flex items-center justify-around border-b border-secondary`}>
+    <header className={`${className} bg-white sticky top-0 h-20 z-10 flex items-center justify-around border-b border-gray-200 shadow-sm`}>
       <section className="w-[5%]flex items-center">
         <Button
           isIconOnly
@@ -39,7 +39,7 @@ const TitleBar = ({ children, moduleName, className } : Props) => {
       
       <section className="w-[25%]flex items-center">
         <Dropdown placement="bottom-end"
-        className='bg-secondary'
+        className='bg-white'
         >
           <DropdownTrigger>
             <Avatar
