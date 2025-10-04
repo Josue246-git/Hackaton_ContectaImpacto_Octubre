@@ -4,12 +4,12 @@ import {
   ErrorResponseSchema,
   OAuth2CallbackQuerySchema,
   GenericSuccessResponseSchema,
+  SendMailResponseSchema,
   GmailWebhookNotificationSchema,
   SendMailRequestSchema,
   SetWebhookRequestSchema,
   WebhookConfigResponseSchema,
   MailFiltersResponseSchema,
-  AddMailFilterRequestSchema,
   AddMailFilterWithTemplateRequestSchema,
 } from './mail.model';
 
@@ -115,7 +115,7 @@ export const sendMailRoute = createRoute({
       description: 'Correo enviado exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: SendMailResponseSchema,
         },
       },
     },

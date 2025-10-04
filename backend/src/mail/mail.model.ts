@@ -172,10 +172,21 @@ export const LoginResponseSchema = z.object({
 
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
+export const SendMailResponseSchema = z.object({
+  message: z.string().openapi({
+    description: 'Mensaje de confirmación',
+    example: 'Correo enviado'
+  }),
+}).openapi('SendMailResponse', {
+  description: 'Respuesta exitosa al enviar un correo'
+});
+
+export type SendMailResponse = z.infer<typeof SendMailResponseSchema>;
+
 export const GenericSuccessResponseSchema = z.object({
-  message: z.string().openapi({ 
+  message: z.string().openapi({
     description: 'Mensaje de éxito de la operación',
-    example: 'Operación exitosa' 
+    example: 'Operación exitosa'
   }),
   email: z.string().optional().openapi({
     description: 'Email relacionado (cuando aplique)',
