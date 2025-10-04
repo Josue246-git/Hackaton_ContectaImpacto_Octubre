@@ -17,26 +17,9 @@ import type {
 } from '../types/api.types';
 
 export const mailApi = {
-  // Autenticación
-  login: async () => {
-    const response = await apiClient.get<LoginResponse>('/mail/login');
-    return response.data;
-  },
-
   // Enviar correo
   sendMail: async (data: SendMailRequest) => {
     const response = await apiClient.post<SendMailResponse>('/mail/send', data);
-    return response.data;
-  },
-
-  // Webhook personalizado
-  setCustomWebhook: async (data: SetWebhookRequest) => {
-    const response = await apiClient.post<SetWebhookResponse>('/mail/custom-webhook', data);
-    return response.data;
-  },
-
-  getCustomWebhook: async () => {
-    const response = await apiClient.get<WebhookConfigResponse>('/mail/custom-webhook');
     return response.data;
   },
 
