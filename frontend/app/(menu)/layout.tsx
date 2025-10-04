@@ -1,4 +1,4 @@
-import SideMenu from 'apps/web/src/SideMenu';
+// import SideMenu from 'apps/web/src/SideMenu';
 import '../globals.css';
 
 export default function Layout(
@@ -6,7 +6,7 @@ export default function Layout(
 ) {
   return (
     <main className={`dark text-foreground bg-background flex`} >
-      <SideMenu />
+      {/* <SideMenu /> */}
       <section className="w-screen bg-secondary/10 overflow-scroll flex flex-col" >
         {children}
       </section>
