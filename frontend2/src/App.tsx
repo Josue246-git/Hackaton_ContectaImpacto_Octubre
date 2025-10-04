@@ -1,41 +1,39 @@
-import { Route, Switch, Link } from 'wouter'
-import PlantillaMaker from './pages/PlantillaMaker'
+import { Card, CardContent } from "@/components/ui/card";
+import { APITester } from "./APITester";
+import "./index.css";
 
-function Home() {
+import logo from "./logo.svg";
+import reactLogo from "./react.svg";
+
+export function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-          Bienvenido al Sistema de Plantillas
-        </h1>
-        <Link href="/plantilla-maker">
-          <a className="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-300 font-semibold">
-            Ir al Creador de Plantillas
-          </a>
-        </Link>
+    <div className="container mx-auto p-8 text-center relative z-10">
+      <div className="flex justify-center items-center gap-8 mb-8">
+        <img
+          src={logo}
+          alt="Bun Logo"
+          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
+        />
+        <img
+          src={reactLogo}
+          alt="React Logo"
+          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#61dafbaa] [animation:spin_20s_linear_infinite]"
+        />
       </div>
+
+      <Card className="bg-card/50 backdrop-blur-sm border-muted">
+        <CardContent className="pt-6">
+          <h1 className="text-5xl font-bold my-4 leading-tight">Bun + React</h1>
+          <p>
+            Edit{" "}
+            <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">src/App.tsx</code> and
+            save to test HMR
+          </p>
+          <APITester />
+        </CardContent>
+      </Card>
     </div>
-  )
+  );
 }
 
-function App() {
-  return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/plantilla-maker" component={PlantillaMaker} />
-      <Route>
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">404</h1>
-            <p className="text-gray-600 mb-4">Página no encontrada</p>
-            <Link href="/">
-              <a className="text-indigo-600 hover:text-indigo-700">Volver al inicio</a>
-            </Link>
-          </div>
-        </div>
-      </Route>
-    </Switch>
-  )
-}
-
-export default App
+export default App;

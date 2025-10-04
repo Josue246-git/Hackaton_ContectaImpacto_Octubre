@@ -1,6 +1,7 @@
 import {
   LucideIcon,
   ChartArea,
+  Building2,
 } from 'lucide-react';
 
 export type LinkItem = {
@@ -14,6 +15,11 @@ const menuLinks: LinkItem[] = [
     name: 'Dashboard',
     href: '/dashboard',
     icon: ChartArea,
+  },
+  {
+    name: 'Fundaciones',
+    href: '/fundaciones',
+    icon: Building2,
   },
 ];
 

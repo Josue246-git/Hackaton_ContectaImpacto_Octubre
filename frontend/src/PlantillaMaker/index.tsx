@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
-import { Input, Textarea, Select, SelectItem, Button } from '@heroui/react';
+import { Select, SelectItem, Button } from '@heroui/react';
+import CustomHeroInput from '@/shared/components/form/CustomHeroInput';
+import CustomHeroTextarea from '@/shared/components/form/CustomHeroTextarea';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface Indicador {
@@ -18,14 +20,14 @@ const PlantillaMaker = () => {
   ]);
 
   const tiposIndicador = [
-    { value: 'Numérico', label: 'Numérico' },
-    { value: 'Porcentaje', label: 'Porcentaje' },
-    { value: 'Moneda', label: 'Moneda' }
+    { key: 'Numérico', label: 'Numérico' },
+    { key: 'Porcentaje', label: 'Porcentaje' },
+    { key: 'Moneda', label: 'Moneda' }
   ];
 
   const ejesIndicador = [
-    { value: 'Eje Y', label: 'Eje Y' },
-    { value: 'Eje X', label: 'Eje X' }
+    { key: 'Eje Y', label: 'Eje Y' },
+    { key: 'Eje X', label: 'Eje X' }
   ];
 
   const agregarIndicador = () => {
@@ -55,7 +57,6 @@ const PlantillaMaker = () => {
       indicadores
     };
     console.log('Plantilla guardada:', plantilla);
-    // Aquí puedes agregar la lógica para guardar la plantilla
   };
 
   const handleCancelar = () => {
@@ -65,114 +66,99 @@ const PlantillaMaker = () => {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4">
-      <div className="w-full max-w-4xl mx-auto">
+    <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <div className="w-full max-w-5xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-10 pt-4">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
+        <div className="text-center mb-8">
+          <h1 className="text-5xl font-bold text-gray-900 mb-3">
             Creador de Plantillas
           </h1>
-          <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+          <p className="text-lg text-gray-600">
             Diseña y personaliza tus plantillas con facilidad.
           </p>
         </div>
 
         {/* Main Card */}
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg space-y-8">
+        <div className="bg-white rounded-3xl shadow-xl p-10 space-y-10">
           {/* Información General */}
           <div>
-            <h2 className="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">Información General</h2>
+            <h2 className="text-3xl font-bold mb-8 text-gray-900">Información General</h2>
             <div className="space-y-6">
-              <div>
-                <Input
-                  label="Nombre de la Plantilla"
-                  placeholder="Ej: Reporte Mensual de Ventas"
-                  value={nombrePlantilla}
-                  onChange={(e) => setNombrePlantilla(e.target.value)}
-                  variant="bordered"
-                  classNames={{
-                    label: "text-sm font-medium text-gray-700 dark:text-gray-300",
-                    input: "text-gray-900 dark:text-white",
-                    inputWrapper: "bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600"
-                  }}
-                />
-              </div>
-              <div>
-                <Textarea
-                  label="Descripción"
-                  placeholder="Una breve descripción de para qué se utiliza esta plantilla."
-                  value={descripcion}
-                  onChange={(e) => setDescripcion(e.target.value)}
-                  minRows={3}
-                  variant="bordered"
-                  classNames={{
-                    label: "text-sm font-medium text-gray-700 dark:text-gray-300",
-                    input: "text-gray-900 dark:text-white",
-                    inputWrapper: "bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600"
-                  }}
-                />
-              </div>
+              <CustomHeroInput
+                label="Nombre de la Plantilla"
+                placeholder="Ej: Reporte Mensual de Ventas"
+                value={nombrePlantilla}
+                onChange={(e) => setNombrePlantilla(e.target.value)}
+              />
+
+              <CustomHeroTextarea
+                label="Descripción"
+                placeholder="Una breve descripción de para qué se utiliza esta plantilla."
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                rows={4}
+              />
             </div>
           </div>
 
           {/* Divider */}
-          <div className="border-t border-gray-200 dark:border-gray-700"></div>
+          <div className="border-t border-gray-200"></div>
 
           {/* Indicadores */}
           <div>
-            <h2 className="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">Indicadores</h2>
+            <h2 className="text-3xl font-bold mb-8 text-gray-900">Indicadores</h2>
             <div className="space-y-4">
               {indicadores.map((indicador) => (
                 <div
                   key={indicador.id}
-                  className="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700"
+                  className="flex items-end gap-4 p-6 bg-gray-50 rounded-2xl"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-grow">
+                  <div className="grid grid-cols-3 gap-4 flex-grow">
                     <Input
                       label="Nombre"
                       placeholder="Ej: Ingresos"
-                      size="sm"
-                      variant="bordered"
+                      variant="flat"
                       value={indicador.nombre}
                       onChange={(e) => actualizarIndicador(indicador.id, 'nombre', e.target.value)}
+                      labelPlacement="outside"
                       classNames={{
-                        label: "text-xs font-medium text-gray-700 dark:text-gray-300",
-                        input: "text-gray-900 dark:text-white",
-                        inputWrapper: "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                        label: "text-sm font-medium text-gray-700 mb-2",
+                        input: "text-gray-900",
+                        inputWrapper: "bg-white border-0"
                       }}
                     />
                     <Select
                       label="Tipo"
-                      size="sm"
-                      variant="bordered"
+                      variant="flat"
                       selectedKeys={[indicador.tipo]}
                       onChange={(e) => actualizarIndicador(indicador.id, 'tipo', e.target.value)}
+                      labelPlacement="outside"
                       classNames={{
-                        label: "text-xs font-medium text-gray-700 dark:text-gray-300",
-                        value: "text-gray-900 dark:text-white",
-                        trigger: "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                        label: "text-sm font-medium text-gray-700 mb-2",
+                        value: "text-gray-900",
+                        trigger: "bg-white border-0"
                       }}
                     >
                       {tiposIndicador.map((tipo) => (
-                        <SelectItem key={tipo.value} value={tipo.value}>
+                        <SelectItem key={tipo.key}>
                           {tipo.label}
                         </SelectItem>
                       ))}
                     </Select>
                     <Select
                       label="Eje"
-                      size="sm"
-                      variant="bordered"
+                      variant="flat"
                       selectedKeys={[indicador.eje]}
                       onChange={(e) => actualizarIndicador(indicador.id, 'eje', e.target.value)}
+                      labelPlacement="outside"
                       classNames={{
-                        label: "text-xs font-medium text-gray-700 dark:text-gray-300",
-                        value: "text-gray-900 dark:text-white",
-                        trigger: "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                        label: "text-sm font-medium text-gray-700 mb-2",
+                        value: "text-gray-900",
+                        trigger: "bg-white border-0"
                       }}
                     >
                       {ejesIndicador.map((eje) => (
-                        <SelectItem key={eje.value} value={eje.value}>
+                        <SelectItem key={eje.key}>
                           {eje.label}
                         </SelectItem>
                       ))}
@@ -180,13 +166,12 @@ const PlantillaMaker = () => {
                   </div>
                   <Button
                     isIconOnly
-                    color="danger"
                     variant="light"
                     onClick={() => eliminarIndicador(indicador.id)}
                     disabled={indicadores.length === 1}
-                    className="min-w-unit-10"
+                    className="text-gray-400 hover:text-red-500 min-w-12 h-12"
                   >
-                    <Trash2 size={20} />
+                    <Trash2 size={22} />
                   </Button>
                 </div>
               ))}
@@ -196,29 +181,31 @@ const PlantillaMaker = () => {
             <Button
               onClick={agregarIndicador}
               variant="bordered"
-              className="mt-6 w-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-transparent hover:border-primary-500 hover:text-primary-500 text-gray-700 dark:text-gray-300"
-              startContent={<Plus size={20} />}
+              size="lg"
+              className="mt-6 w-full border-2 border-dashed border-gray-300 bg-transparent hover:border-gray-400 text-gray-600 hover:text-gray-800 h-14"
+              startContent={<Plus size={22} />}
             >
               Agregar Indicador
             </Button>
           </div>
 
           {/* Divider */}
-          <div className="border-t border-gray-200 dark:border-gray-700"></div>
+          <div className="border-t border-gray-200"></div>
 
           {/* Botones de Acción */}
-          <div className="flex justify-end gap-4 pt-2">
+          <div className="flex justify-end gap-4">
             <Button
+              size="lg"
               variant="flat"
               onClick={handleCancelar}
-              className="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+              className="px-8 text-base bg-gray-100 text-gray-700 hover:bg-gray-200"
             >
               Cancelar
             </Button>
             <Button
-              color="primary"
+              size="lg"
               onClick={handleGuardar}
-              className="px-6 py-3 shadow-md"
+              className="px-8 text-base bg-primary text-white hover:bg-primary-600 shadow-lg"
             >
               Guardar Plantilla
             </Button>
