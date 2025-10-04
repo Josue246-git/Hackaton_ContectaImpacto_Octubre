@@ -1,10 +1,7 @@
-// import Dashboard from 'apps/web/src/Dashboard';
-
-import { Button } from "@heroui/react";
+import Dashboard from "@/src/Dashboard";
 
 const page = () => {
-  // return <Dashboard />;
-  return <Button>Click me</Button>;
+  return <Dashboard />;
 };
 
 export default page;
