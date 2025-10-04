@@ -63,7 +63,7 @@ export default function SideMenu() {
                   </Link>
                 </TooltipTrigger>
                 {!open && (
-                  <TooltipContent side="right" className="text-black">
+                  <TooltipContent side="right" className="text-white">
                     {link.name}
                   </TooltipContent>
                 )}

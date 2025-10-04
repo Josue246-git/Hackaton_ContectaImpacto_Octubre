@@ -1,8 +1,7 @@
 import Login from "@/Login";
 
 const page = () => {
-  return <Login
-   />;
+  return <Login />;
 };
 
 export default page;

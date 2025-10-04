@@ -2,6 +2,13 @@ import {
   LucideIcon,
   ChartArea,
   Building2,
+  CircleUser,
+  LayoutList,
+  Building,
+  ScrollText,
+  HandCoins,
+  ChevronsRightLeft,
+  FileText,
 } from 'lucide-react';
 
 export type LinkItem = {
@@ -17,10 +24,55 @@ const menuLinks: LinkItem[] = [
     icon: ChartArea,
   },
   {
+    name: 'Reportes',
+    href: '/ver-reportes',
+    icon: ScrollText,
+  },
+  {
+    name: 'Plantillas',
+    href: '/plantillamaker',
+    icon: LayoutList,
+  },
+  {
     name: 'Fundaciones',
     href: '/fundaciones',
     icon: Building2,
   },
+  {
+    name: 'Pagos',
+    href: '/pagos',
+    icon: HandCoins,
+  },
+
+  {
+    name: '--- -',
+    href: '/',
+    icon: ChevronsRightLeft,
+  },
+
+  {
+    name: 'Usuarios',
+    href: '/usuarios',
+    icon: CircleUser,
+  },
+
+  {
+    name: '--- --',
+    href: '/',
+    icon: ChevronsRightLeft,
+  },
+  
+  {
+    name: 'Mi Fundacion',
+    href: '/mi-fundacion',
+    icon: Building,
+  },
+  {
+    name: 'Reportes',
+    href: '/reportes',
+    icon: FileText,
+  },
+  
 ];
 
 export const links = {
