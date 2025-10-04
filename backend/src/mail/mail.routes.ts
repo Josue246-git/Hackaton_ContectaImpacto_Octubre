@@ -3,8 +3,11 @@ import {
   LoginResponseSchema,
   ErrorResponseSchema,
   OAuth2CallbackQuerySchema,
-  GenericSuccessResponseSchema,
   SendMailResponseSchema,
+  SetWebhookResponseSchema,
+  MailFilterSuccessResponseSchema,
+  DeleteMailFilterResponseSchema,
+  SetDefaultTemplateResponseSchema,
   GmailWebhookNotificationSchema,
   SendMailRequestSchema,
   SetWebhookRequestSchema,
@@ -158,7 +161,7 @@ export const setCustomWebhookRoute = createRoute({
       description: 'Webhook configurado exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: SetWebhookResponseSchema,
         },
       },
     },
@@ -229,7 +232,7 @@ export const addMailFilterRoute = createRoute({
       description: 'Filtro creado exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: MailFilterSuccessResponseSchema,
         },
       },
     },
@@ -280,7 +283,7 @@ export const updateMailFilterRoute = createRoute({
       description: 'Filtro actualizado exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: MailFilterSuccessResponseSchema,
         },
       },
     },
@@ -311,7 +314,7 @@ export const deleteMailFilterRoute = createRoute({
       description: 'Filtro eliminado exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: DeleteMailFilterResponseSchema,
         },
       },
     },
@@ -351,7 +354,7 @@ export const setDefaultTemplateRoute = createRoute({
       description: 'Plantilla por defecto configurada exitosamente',
       content: {
         'application/json': {
-          schema: GenericSuccessResponseSchema,
+          schema: SetDefaultTemplateResponseSchema,
         },
       },
     },

@@ -183,6 +183,66 @@ export const SendMailResponseSchema = z.object({
 
 export type SendMailResponse = z.infer<typeof SendMailResponseSchema>;
 
+export const SetWebhookResponseSchema = z.object({
+  message: z.string().openapi({
+    description: 'Mensaje de confirmación',
+    example: 'URL guardada correctamente'
+  }),
+}).openapi('SetWebhookResponse', {
+  description: 'Respuesta exitosa al configurar el webhook'
+});
+
+export type SetWebhookResponse = z.infer<typeof SetWebhookResponseSchema>;
+
+export const MailFilterSuccessResponseSchema = z.object({
+  message: z.string().openapi({
+    description: 'Mensaje de éxito de la operación',
+    example: 'Filtro de correo creado'
+  }),
+  email: z.string().openapi({
+    description: 'Email del filtro',
+    example: 'reportes@ong.org'
+  }),
+  templateId: z.string().optional().openapi({
+    description: 'ID de la plantilla asociada (si se proporcionó)',
+    example: 'template_1234567890_abc123def'
+  }),
+}).openapi('MailFilterSuccessResponse', {
+  description: 'Respuesta exitosa al crear o actualizar un filtro de correo'
+});
+
+export type MailFilterSuccessResponse = z.infer<typeof MailFilterSuccessResponseSchema>;
+
+export const DeleteMailFilterResponseSchema = z.object({
+  message: z.string().openapi({
+    description: 'Mensaje de confirmación',
+    example: 'Filtro reportes@ong.org eliminado'
+  }),
+}).openapi('DeleteMailFilterResponse', {
+  description: 'Respuesta exitosa al eliminar un filtro'
+});
+
+export type DeleteMailFilterResponse = z.infer<typeof DeleteMailFilterResponseSchema>;
+
+export const SetDefaultTemplateResponseSchema = z.object({
+  message: z.string().openapi({
+    description: 'Mensaje de confirmación',
+    example: 'Plantilla por defecto configurada'
+  }),
+  templateId: z.string().openapi({
+    description: 'ID de la plantilla configurada',
+    example: 'template_1234567890_abc123def'
+  }),
+  templateName: z.string().openapi({
+    description: 'Nombre de la plantilla configurada',
+    example: 'Plantilla Informes ONG'
+  }),
+}).openapi('SetDefaultTemplateResponse', {
+  description: 'Respuesta exitosa al configurar la plantilla por defecto'
+});
+
+export type SetDefaultTemplateResponse = z.infer<typeof SetDefaultTemplateResponseSchema>;
+
 export const GenericSuccessResponseSchema = z.object({
   message: z.string().openapi({
     description: 'Mensaje de éxito de la operación',
