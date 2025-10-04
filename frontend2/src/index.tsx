@@ -1,40 +1,38 @@
-import { serve } from "bun";
-import index from "./index.html";
+const server = Bun.serve({
+  port: 3000,
+  development: process.env.NODE_ENV !== "production",
+  async fetch(req) {
+    const url = new URL(req.url);
 
-const server = serve({
-  routes: {
-    // Serve index.html for all unmatched routes.
-    "/*": index,
-
-    "/api/hello": {
-      async GET(req) {
+    // API routes
+    if (url.pathname === "/api/hello") {
+      if (req.method === "GET") {
         return Response.json({
           message: "Hello, world!",
           method: "GET",
         });
-      },
-      async PUT(req) {
+      } else if (req.method === "PUT") {
         return Response.json({
           message: "Hello, world!",
           method: "PUT",
         });
-      },
-    },
+      }
+    }
 
-    "/api/hello/:name": async req => {
-      const name = req.params.name;
+    // Dynamic route for /api/hello/:name
+    if (url.pathname.startsWith("/api/hello/")) {
+      const name = url.pathname.split("/")[3];
       return Response.json({
         message: `Hello, ${name}!`,
       });
-    },
-  },
+    }
 
-  development: process.env.NODE_ENV !== "production" && {
-    // Enable browser hot reloading in development
-    hmr: true,
-
-    // Echo console logs from the browser to the server
-    console: true,
+    // Serve index.html for all other routes (SPA fallback)
+    return new Response(await Bun.file("./src/index.html").text(), {
+      headers: {
+        "Content-Type": "text/html",
+      },
+    });
   },
 });
 
