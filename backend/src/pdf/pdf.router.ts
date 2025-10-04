@@ -106,6 +106,7 @@ pdfRouter.openapi(processPDFRoute, async (c) => {
   } catch (error) {
     console.error('Error processing PDF file:', error);
     return c.json({
+      success: false,
       error: 'Failed to process PDF file',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);
@@ -146,6 +147,7 @@ pdfRouter.openapi(setPDFDefaultTemplateRoute, async (c) => {
   } catch (error) {
     console.error('Error setting default template:', error);
     return c.json({
+      success: false,
       error: 'Error al configurar plantilla por defecto',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);
@@ -161,22 +163,12 @@ pdfRouter.openapi(getPDFDefaultTemplateRoute, async (c) => {
     if (!templateId) {
       return c.json({
         success: true,
-        message: 'No hay plantilla por defecto configurada para PDF',
         templateId: null,
         template: null
       }, 200);
     }
 
     const template = TemplateStorage.getById(templateId);
-
-    if (!template) {
-      return c.json({
-        success: false,
-        message: 'La plantilla por defecto configurada ya no existe',
-        templateId: null,
-        template: null
-      }, 200);
-    }
 
     return c.json({
       success: true,
@@ -186,6 +178,7 @@ pdfRouter.openapi(getPDFDefaultTemplateRoute, async (c) => {
   } catch (error) {
     console.error('Error getting default template:', error);
     return c.json({
+      success: false,
       error: 'Error al obtener plantilla por defecto',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, 500);

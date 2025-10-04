@@ -365,12 +365,14 @@ export async function setDefaultTemplateHandler(c: any) {
 export async function getDefaultTemplateHandler(c: any) {
   try {
     const templateId = await getDefaultTemplateId()
-    if (!templateId) {
-      return c.json({ message: 'No hay plantilla por defecto configurada', templateId: null }, 200)
-    }
 
-    const template = TemplateStorage.getById(templateId)
-    return c.json({ templateId, template }, 200)
+    const template = templateId ? TemplateStorage.getById(templateId) : null
+
+    return c.json({
+      success: true,
+      templateId: templateId || null,
+      template: template || null
+    }, 200)
   } catch (error) {
     return c.json({ error: 'Error al obtener plantilla por defecto' }, 500)
   }

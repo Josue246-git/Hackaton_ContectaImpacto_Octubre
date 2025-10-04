@@ -378,6 +378,9 @@ export const getDefaultTemplateRoute = createRoute({
       content: {
         'application/json': {
           schema: z.object({
+            success: z.literal(true).openapi({
+              description: 'Indica que la operación fue exitosa'
+            }),
             templateId: z.string().nullable().openapi({
               description: 'ID de la plantilla por defecto',
               example: 'template_1234567890_abc123def'
