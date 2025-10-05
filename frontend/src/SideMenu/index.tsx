@@ -7,6 +7,7 @@ import { CircleArrowLeft } from 'lucide-react';
 import { useUserStore } from '../shared/store/useUser';
 import { links } from './links';
 import { useSideBarStore } from '../shared/store/useSideBar';
+import { Separator } from '@radix-ui/react-dropdown-menu';
 
 export default function SideMenu() {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export default function SideMenu() {
       <section
         className={`
           w-full h-20 flex items-center gap-1 py-5 px-2
-          font-semibold justify-center 
+          font-semibold justify-center
         `}
       >
         <figure className={`max-w-20 max-h-20 flex justify-center items-center bg-transparent ${open ? 'p-4' : 'px-2'} transition-all duration-500 ease-in`}>
@@ -40,10 +41,15 @@ export default function SideMenu() {
 
       <section className='flex flex-col items-center h-full my-12'>
         <nav className='flex flex-col gap-5'>
-          {links.menuLinks.map((link) => {
+          {links.menuLinks.map((link, index) => {
+            if (link.name === '-') {
+              return (
+                <Separator key={link.name + index} className="border"/>
+              )
+            };
             const LinkIcon = link.icon;
             return (
-              <Tooltip key={link.name}>
+              <Tooltip key={link.name + index} delayDuration={200}>
                 <TooltipTrigger asChild>
                   <Link
                     key={link.name}
