@@ -70,7 +70,7 @@ const menuLinks: LinkItem[] = [
   },
   {
     name: 'Mis Reportes',
-    href: '/reportes',
+    href: '/fundacion-reportes',
     icon: FileText,
   },
   
