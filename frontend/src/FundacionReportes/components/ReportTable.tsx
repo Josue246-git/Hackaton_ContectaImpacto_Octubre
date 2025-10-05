@@ -44,7 +44,7 @@ export const ReportTable: React.FC<ReportTableProps> = React.memo(({
       { key: "dic", label: "DIC" },
     ]
 
-    const data: MonthData[] = months.map((month) => {
+    const allData: MonthData[] = months.map((month) => {
       const row: MonthData = {
         month: month.key,
         label: month.label,
@@ -62,6 +62,25 @@ export const ReportTable: React.FC<ReportTableProps> = React.memo(({
 
       return row
     })
+
+    // Find the last row with data
+    let lastFilledRowIndex = -1
+    for (let i = allData.length - 1; i >= 0; i--) {
+      const row = allData[i]
+      const hasData = Object.entries(row).some(([key, value]) => {
+        if (key === 'month' || key === 'label') return false
+        return value !== '' && value !== undefined
+      })
+      if (hasData) {
+        lastFilledRowIndex = i
+        break
+      }
+    }
+
+    // Keep all rows up to and including one row after the last filled row
+    const data = lastFilledRowIndex === -1
+      ? allData.slice(0, 1) // If no data, show only first row
+      : allData.slice(0, Math.min(lastFilledRowIndex + 2, allData.length))
 
     // Add total row
     const totalRow: MonthData = {
