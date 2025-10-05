@@ -8,12 +8,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Plantilla } from '@/lib/database.types'
+import { PlantillaWithRelations } from '../services/plantillas.service'
 
 interface DeleteConfirmModalProps {
   isOpen: boolean
   onClose: () => void
-  selectedPlantilla: Plantilla | null
+  selectedPlantilla: PlantillaWithRelations | null
   onConfirm: () => void
   loading: boolean
 }

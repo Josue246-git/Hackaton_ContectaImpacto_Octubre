@@ -17,6 +17,13 @@ export interface PlantillaWithRelations extends Plantilla {
     nombre: string
     tipo: string
     eje_id: number | null
+    unidad: string | null
+    objetivo: number | null
+    formula: string | null
+    Eje?: {
+      id: number
+      descripcion: string
+    } | null
   }>
   PlantillaFundacionBeneficiaria?: Array<{
     id_plantilla: number
@@ -32,7 +39,13 @@ export const plantillasService = {
     return (data || []) as PlantillaWithRelations[]
   },
 
-  async create(plantillaData: CreatePlantillaData, items?: Array<{nombre: string, tipo: string, eje_id: number | null}>, fundacionesIds?: number[]): Promise<void> {
+  async getById(id: number): Promise<PlantillaWithRelations | null> {
+    const { data, error } = await plantillasAPI.getById(id)
+    if (error) throw error
+    return data as PlantillaWithRelations | null
+  },
+
+  async create(plantillaData: CreatePlantillaData, items?: Array<{nombre: string, tipo: string, eje_id: number | null, unidad: string, objetivo: number | null, formula: string | null}>, fundacionesIds?: number[]): Promise<void> {
     // Create plantilla
     const { data: plantilla, error: plantillaError } = await plantillasAPI.create(plantillaData)
     if (plantillaError) throw plantillaError
@@ -49,7 +62,10 @@ export const plantillasService = {
           nombre: item.nombre.trim(),
           tipo: item.tipo,
           eje_id: item.eje_id,
-          descripcion: null
+          descripcion: null,
+          unidad: item.unidad.trim() || null,
+          objetivo: item.objetivo,
+          formula: item.formula?.trim() || null
         })
         if (itemError) throw itemError
       }

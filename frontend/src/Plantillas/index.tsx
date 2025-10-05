@@ -20,6 +20,7 @@ const Plantillas = () => {
     plantillas,
     loading,
     selectedPlantilla,
+    plantillaToClone,
     isCreateModalOpen,
     setIsCreateModalOpen,
     isEditModalOpen,
@@ -27,6 +28,7 @@ const Plantillas = () => {
     isDeleteModalOpen,
     setIsDeleteModalOpen,
     handleCreate,
+    handleClone,
     handleEdit,
     handleDelete,
     handleSavePlantilla,
@@ -53,6 +55,7 @@ const Plantillas = () => {
           onPageChange={setPage}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onClone={handleClone}
         />
 
         <PlantillaMakerModal
@@ -60,6 +63,7 @@ const Plantillas = () => {
           onClose={() => setIsCreateModalOpen(false)}
           onSave={handleSavePlantilla}
           loading={loading}
+          plantillaToClone={plantillaToClone}
         />
 
         <PlantillaEditModal

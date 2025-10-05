@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Plantilla } from '@/lib/database.types'
 import { useSnack } from '@/shared/hooks/useSnack'
 import { plantillasService, PlantillaWithRelations } from '../services/plantillas.service'
 
 export const usePlantillas = () => {
   const [plantillas, setPlantillas] = useState<PlantillaWithRelations[]>([])
   const [loading, setLoading] = useState(false)
-  const [selectedPlantilla, setSelectedPlantilla] = useState<Plantilla | null>(null)
+  const [selectedPlantilla, setSelectedPlantilla] = useState<PlantillaWithRelations | null>(null)
+  const [plantillaToClone, setPlantillaToClone] = useState<PlantillaWithRelations | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -32,20 +32,26 @@ export const usePlantillas = () => {
 
   const handleCreate = () => {
     setSelectedPlantilla(null)
+    setPlantillaToClone(null)
     setIsCreateModalOpen(true)
   }
 
-  const handleEdit = (plantilla: Plantilla) => {
+  const handleClone = (plantilla: PlantillaWithRelations) => {
+    setPlantillaToClone(plantilla)
+    setIsCreateModalOpen(true)
+  }
+
+  const handleEdit = (plantilla: PlantillaWithRelations) => {
     setSelectedPlantilla(plantilla)
     setIsEditModalOpen(true)
   }
 
-  const handleDelete = (plantilla: Plantilla) => {
+  const handleDelete = (plantilla: PlantillaWithRelations) => {
     setSelectedPlantilla(plantilla)
     setIsDeleteModalOpen(true)
   }
 
-  const handleSavePlantilla = async (nombre: string, descripcion: string, items: Array<{nombre: string, tipo: string, eje_id: number | null}>, fundacionesIds: number[]) => {
+  const handleSavePlantilla = async (nombre: string, descripcion: string, items: Array<{nombre: string, tipo: string, eje_id: number | null, unidad: string, objetivo: number | null, formula: string | null}>, fundacionesIds: number[]) => {
     if (!nombre.trim()) {
       enqueueSnack('El nombre de la plantilla es requerido', 'error')
       return
@@ -57,8 +63,9 @@ export const usePlantillas = () => {
     setLoading(true)
     try {
       await plantillasService.create({ nombre: nombre.trim(), descripcion: descripcion.trim() || null }, validItems, fundacionesIds)
-      enqueueSnack('Plantilla creada correctamente', 'success')
+      enqueueSnack(plantillaToClone ? 'Plantilla clonada correctamente' : 'Plantilla creada correctamente', 'success')
       setIsCreateModalOpen(false)
+      setPlantillaToClone(null)
       await loadPlantillas()
     } catch (error) {
       enqueueSnack('Error al guardar la plantilla', 'error')
@@ -106,6 +113,7 @@ export const usePlantillas = () => {
     plantillas,
     loading,
     selectedPlantilla,
+    plantillaToClone,
     isCreateModalOpen,
     setIsCreateModalOpen,
     isEditModalOpen,
@@ -113,6 +121,7 @@ export const usePlantillas = () => {
     isDeleteModalOpen,
     setIsDeleteModalOpen,
     handleCreate,
+    handleClone,
     handleEdit,
     handleDelete,
     handleSavePlantilla,

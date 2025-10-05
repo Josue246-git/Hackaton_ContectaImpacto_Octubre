@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Plus, Trash2, X } from 'lucide-react'
+import { FormulaBuilder } from './FormulaBuilder'
 import {
   Dialog,
   DialogContent,
@@ -15,50 +16,86 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { fundacionesAPI } from '@/lib/api'
-import { FundacionBeneficiaria } from '@/lib/database.types'
+import { fundacionesAPI, ejesAPI } from '@/lib/api'
+import { FundacionBeneficiaria, Eje } from '@/lib/database.types'
+import { PlantillaWithRelations } from '../services/plantillas.service'
 
 interface Indicador {
   id: string
   nombre: string
   tipo: string
   eje_id: number | null
+  unidad: string
+  objetivo: number | null
+  formula: string | null
 }
 
 interface PlantillaMakerModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (nombre: string, descripcion: string, indicadores: Array<{nombre: string, tipo: string, eje_id: number | null}>, fundacionesIds: number[]) => void
+  onSave: (nombre: string, descripcion: string, indicadores: Array<{nombre: string, tipo: string, eje_id: number | null, unidad: string, objetivo: number | null, formula: string | null}>, fundacionesIds: number[]) => void
   loading: boolean
+  plantillaToClone?: PlantillaWithRelations | null
 }
 
 export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
   isOpen,
   onClose,
   onSave,
-  loading
+  loading,
+  plantillaToClone
 }) => {
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [indicadores, setIndicadores] = useState<Indicador[]>([
-    { id: '1', nombre: '', tipo: 'Numérico', eje_id: null }
+    { id: '1', nombre: '', tipo: 'number', eje_id: null, unidad: 'none', objetivo: null, formula: null }
   ])
   const [fundaciones, setFundaciones] = useState<FundacionBeneficiaria[]>([])
   const [selectedFundaciones, setSelectedFundaciones] = useState<number[]>([])
   const [selectedFundacionId, setSelectedFundacionId] = useState<string>('')
+  const [ejes, setEjes] = useState<Eje[]>([])
 
   const tiposIndicador = [
-    { key: 'Numérico', label: 'Numérico' },
-    { key: 'Porcentaje', label: 'Porcentaje' },
-    { key: 'Moneda', label: 'Moneda' },
-    { key: 'Texto', label: 'Texto' }
+    { key: 'number', label: 'Numérico' },
+    { key: 'text', label: 'Texto' },
+    { key: 'calculated', label: 'Calculado' }
+  ]
+
+  const unidadesDisponibles = [
+    { key: 'none', label: 'Sin unidad' },
+    { key: '#', label: '#' },
+    { key: 'kg', label: 'kg' },
+    { key: '%', label: '%' }
   ]
 
   useEffect(() => {
     if (isOpen) {
       loadFundaciones()
+      loadEjes()
+
+      // Si hay una plantilla para clonar, cargar sus datos
+      if (plantillaToClone) {
+        setNombrePlantilla(`${plantillaToClone.nombre} (Copia)`)
+        setDescripcion(plantillaToClone.descripcion || '')
+
+        // Cargar indicadores
+        const items = plantillaToClone.PlantillaItem?.map((item, index) => ({
+          id: (index + 1).toString(),
+          nombre: item.nombre,
+          tipo: item.tipo,
+          eje_id: item.eje_id,
+          unidad: item.unidad || 'none',
+          objetivo: item.objetivo || null,
+          formula: item.formula || null
+        })) || []
+        setIndicadores(items.length > 0 ? items : [{ id: '1', nombre: '', tipo: 'number', eje_id: null, unidad: 'none', objetivo: null, formula: null }])
+
+        // Cargar fundaciones
+        const fundacionesIds = plantillaToClone.PlantillaFundacionBeneficiaria?.map(rel => rel.id_fundacion_beneficiaria) || []
+        setSelectedFundaciones(fundacionesIds)
+      }
     }
-  }, [isOpen])
+  }, [isOpen, plantillaToClone])
 
   const loadFundaciones = async () => {
     try {
@@ -67,6 +104,16 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
       setFundaciones(data || [])
     } catch (error) {
       console.error('Error loading fundaciones:', error)
+    }
+  }
+
+  const loadEjes = async () => {
+    try {
+      const { data, error } = await ejesAPI.getAll()
+      if (error) throw error
+      setEjes(data || [])
+    } catch (error) {
+      console.error('Error loading ejes:', error)
     }
   }
 
@@ -88,7 +135,7 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
     const nuevoId = (Math.max(...indicadores.map(i => parseInt(i.id)), 0) + 1).toString()
     setIndicadores([
       ...indicadores,
-      { id: nuevoId, nombre: '', tipo: 'Numérico', eje_id: null }
+      { id: nuevoId, nombre: '', tipo: 'number', eje_id: null, unidad: 'none', objetivo: null, formula: null }
     ])
   }
 
@@ -115,7 +162,10 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
       indicadores.map(ind => ({
         nombre: ind.nombre.trim(),
         tipo: ind.tipo,
-        eje_id: ind.eje_id
+        eje_id: ind.eje_id,
+        unidad: ind.unidad === 'none' ? '' : ind.unidad,
+        objetivo: ind.objetivo,
+        formula: ind.formula
       })),
       selectedFundaciones
     )
@@ -123,7 +173,7 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
     // Reset form
     setNombrePlantilla('')
     setDescripcion('')
-    setIndicadores([{ id: '1', nombre: '', tipo: 'Numérico', eje_id: null }])
+    setIndicadores([{ id: '1', nombre: '', tipo: 'number', eje_id: null, unidad: 'none', objetivo: null, formula: null }])
     setSelectedFundaciones([])
     setSelectedFundacionId('')
   }
@@ -131,7 +181,7 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
   const handleCancelar = () => {
     setNombrePlantilla('')
     setDescripcion('')
-    setIndicadores([{ id: '1', nombre: '', tipo: 'Numérico', eje_id: null }])
+    setIndicadores([{ id: '1', nombre: '', tipo: 'number', eje_id: null, unidad: 'none', objetivo: null, formula: null }])
     setSelectedFundaciones([])
     setSelectedFundacionId('')
     onClose()
@@ -141,7 +191,9 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Creador de Plantillas</DialogTitle>
+          <DialogTitle className="text-2xl">
+            {plantillaToClone ? 'Clonar Plantilla' : 'Creador de Plantillas'}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
@@ -248,33 +300,100 @@ export const PlantillaMakerModal: React.FC<PlantillaMakerModalProps> = ({
                   key={indicador.id}
                   className="flex items-end gap-3 p-4 bg-muted/50 rounded-lg"
                 >
-                  <div className="grid grid-cols-2 gap-3 flex-grow">
-                    <div className="space-y-2">
-                      <Label htmlFor={`nombre-${indicador.id}`}>Nombre</Label>
-                      <Input
-                        id={`nombre-${indicador.id}`}
-                        placeholder="Ej: Ingresos"
-                        value={indicador.nombre}
-                        onChange={(e) => actualizarIndicador(indicador.id, 'nombre', e.target.value)}
-                      />
+                  <div className="flex-grow space-y-3">
+                    <div className="grid grid-cols-1 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor={`nombre-${indicador.id}`}>Nombre</Label>
+                        <Input
+                          id={`nombre-${indicador.id}`}
+                          placeholder="Ej: Ingresos"
+                          value={indicador.nombre}
+                          onChange={(e) => actualizarIndicador(indicador.id, 'nombre', e.target.value)}
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`tipo-${indicador.id}`}>Tipo</Label>
-                      <Select
-                        value={indicador.tipo}
-                        onValueChange={(value) => actualizarIndicador(indicador.id, 'tipo', value)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccionar tipo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {tiposIndicador.map((tipo) => (
-                            <SelectItem key={tipo.key} value={tipo.key}>
-                              {tipo.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    {indicador.tipo === 'calculated' && (
+                      <div className="space-y-2 pt-2 border-t border-border">
+                        <Label>Fórmula</Label>
+                        <FormulaBuilder
+                          indicadores={indicadores.filter(ind => ind.tipo === 'number').map(ind => ({ id: ind.id, nombre: ind.nombre }))}
+                          value={indicador.formula}
+                          onChange={(formula) => actualizarIndicador(indicador.id, 'formula', formula)}
+                          currentIndicadorId={indicador.id}
+                        />
+                      </div>
+                    )}
+                    <div className="grid grid-cols-4 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor={`tipo-${indicador.id}`}>Tipo</Label>
+                        <Select
+                          value={indicador.tipo}
+                          onValueChange={(value) => actualizarIndicador(indicador.id, 'tipo', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar tipo" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {tiposIndicador.map((tipo) => (
+                              <SelectItem key={tipo.key} value={tipo.key}>
+                                {tipo.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor={`unidad-${indicador.id}`}>Unidad</Label>
+                        <Select
+                          value={indicador.unidad}
+                          onValueChange={(value) => actualizarIndicador(indicador.id, 'unidad', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar unidad" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {unidadesDisponibles.map((unidad) => (
+                              <SelectItem key={unidad.key} value={unidad.key}>
+                                {unidad.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor={`eje-${indicador.id}`}>Eje</Label>
+                        <Select
+                          value={indicador.eje_id?.toString() || 'none'}
+                          onValueChange={(value) => actualizarIndicador(indicador.id, 'eje_id', value === 'none' ? null : parseInt(value))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar eje" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Sin eje</SelectItem>
+                            {ejes.map((eje) => (
+                              <SelectItem key={eje.id} value={eje.id.toString()}>
+                                {eje.descripcion}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {indicador.tipo !== 'text' && (
+                        <div className="space-y-2">
+                          <Label htmlFor={`objetivo-${indicador.id}`}>Objetivo</Label>
+                          <Input
+                            id={`objetivo-${indicador.id}`}
+                            type="text"
+                            placeholder="Ej: 100"
+                            value={indicador.objetivo?.toLocaleString('es-ES') || ''}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/\D/g, '')
+                              actualizarIndicador(indicador.id, 'objetivo', value ? parseInt(value) : null)
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   <Button

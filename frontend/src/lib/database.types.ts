@@ -130,28 +130,37 @@ export type Database = {
           created_at: string
           descripcion: string | null
           eje_id: number | null
+          formula: string | null
           id: number
           id_plantilla: number
           nombre: string
+          objetivo: number | null
           tipo: string
+          unidad: string | null
         }
         Insert: {
           created_at?: string
           descripcion?: string | null
           eje_id?: number | null
+          formula?: string | null
           id?: number
           id_plantilla: number
           nombre: string
+          objetivo?: number | null
           tipo: string
+          unidad?: string | null
         }
         Update: {
           created_at?: string
           descripcion?: string | null
           eje_id?: number | null
+          formula?: string | null
           id?: number
           id_plantilla?: number
           nombre?: string
+          objetivo?: number | null
           tipo?: string
+          unidad?: string | null
         }
         Relationships: [
           {
@@ -233,6 +242,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "ReporteItem_reporte_id_fkey"
+            columns: ["reporte_id"]
+            isOneToOne: false
+            referencedRelation: "Reporte"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ReporteItem_duplicate: {
+        Row: {
+          created_at: string
+          eje: string | null
+          id: number
+          indicador: string
+          reporte_id: number
+          tipo: string
+          valor: string
+        }
+        Insert: {
+          created_at?: string
+          eje?: string | null
+          id?: number
+          indicador: string
+          reporte_id: number
+          tipo: string
+          valor: string
+        }
+        Update: {
+          created_at?: string
+          eje?: string | null
+          id?: number
+          indicador?: string
+          reporte_id?: number
+          tipo?: string
+          valor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ReporteItem_duplicate_reporte_id_fkey"
             columns: ["reporte_id"]
             isOneToOne: false
             referencedRelation: "Reporte"
@@ -378,9 +425,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
-// Type aliases for convenience
-export type Plantilla = Tables<'Plantilla'>
-export type PlantillaItem = Tables<'PlantillaItem'>
-export type FundacionBeneficiaria = Tables<'FundacionBeneficiaria'>
-export type Eje = Tables<'Eje'>
