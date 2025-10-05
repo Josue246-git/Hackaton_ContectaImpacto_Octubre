@@ -25,13 +25,13 @@ const menuLinks: LinkItem[] = [
     icon: ChartArea,
   },
   {
-    name: 'Reportes',
+    name: 'Ver Reportes',
     href: '/ver-reportes',
     icon: ScrollText,
   },
   {
     name: 'Plantillas',
-    href: '/plantillamaker',
+    href: '/plantillas',
     icon: LayoutList,
   },
   {
@@ -62,15 +62,15 @@ const menuLinks: LinkItem[] = [
     href: '',
     icon: Circle,
   },
-  
+
   {
     name: 'Mi Fundacion',
     href: '/mi-fundacion',
     icon: Building,
   },
   {
-    name: 'Reportes',
-    href: '/fundacion-reportes',
+    name: 'Mis Reportes',
+    href: '/reportes',
     icon: FileText,
   },
   

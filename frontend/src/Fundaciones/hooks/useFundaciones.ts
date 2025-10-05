@@ -14,7 +14,7 @@ export const useFundaciones = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
 
-  const { showSnack } = useSnack()
+  const { enqueueSnack } = useSnack()
 
   useEffect(() => {
     loadFundaciones()
@@ -26,7 +26,7 @@ export const useFundaciones = () => {
       const data = await fundacionesService.getAll()
       setFundaciones(data)
     } catch (error) {
-      showSnack('Error al cargar fundaciones', 'error')
+      enqueueSnack('Error al cargar fundaciones', 'error')
       console.error('Error loading fundaciones:', error)
     } finally {
       setLoading(false)
@@ -55,7 +55,7 @@ export const useFundaciones = () => {
 
   const handleSubmit = async () => {
     if (!formData.nombre.trim()) {
-      showSnack('El nombre es requerido', 'error')
+      enqueueSnack('El nombre es requerido', 'error')
       return
     }
 
@@ -66,18 +66,18 @@ export const useFundaciones = () => {
           nombre: formData.nombre.trim(),
           nombre_corto: formData.nombre_corto.trim() || null
         })
-        showSnack('Fundación actualizada correctamente', 'success')
+        enqueueSnack('Fundación actualizada correctamente', 'success')
       } else {
         await fundacionesService.create({
           nombre: formData.nombre.trim(),
           nombre_corto: formData.nombre_corto.trim() || null
         })
-        showSnack('Fundación creada correctamente', 'success')
+        enqueueSnack('Fundación creada correctamente', 'success')
       }
       setIsModalOpen(false)
       await loadFundaciones()
     } catch (error) {
-      showSnack('Error al guardar la fundación', 'error')
+      enqueueSnack('Error al guardar la fundación', 'error')
       console.error('Error saving fundacion:', error)
     } finally {
       setLoading(false)
@@ -90,11 +90,11 @@ export const useFundaciones = () => {
     setLoading(true)
     try {
       await fundacionesService.delete(selectedFundacion.id)
-      showSnack('Fundación eliminada correctamente', 'success')
+      enqueueSnack('Fundación eliminada correctamente', 'success')
       setIsDeleteModalOpen(false)
       await loadFundaciones()
     } catch (error) {
-      showSnack('Error al eliminar la fundación', 'error')
+      enqueueSnack('Error al eliminar la fundación', 'error')
       console.error('Error deleting fundacion:', error)
     } finally {
       setLoading(false)

@@ -16,16 +16,19 @@ export type Database = {
     Tables: {
       Eje: {
         Row: {
+          color: string | null
           created_at: string
           descripcion: string
           id: number
         }
         Insert: {
+          color?: string | null
           created_at?: string
           descripcion: string
           id?: number
         }
         Update: {
+          color?: string | null
           created_at?: string
           descripcion?: string
           id?: number
@@ -35,18 +38,24 @@ export type Database = {
       FundacionBeneficiaria: {
         Row: {
           created_at: string
+          descripcion: string | null
+          foto: string | null
           id: number
           nombre: string
           nombre_corto: string | null
         }
         Insert: {
           created_at?: string
+          descripcion?: string | null
+          foto?: string | null
           id?: number
           nombre: string
           nombre_corto?: string | null
         }
         Update: {
           created_at?: string
+          descripcion?: string | null
+          foto?: string | null
           id?: number
           nombre?: string
           nombre_corto?: string | null
@@ -77,18 +86,27 @@ export type Database = {
       PlantillaFundacionBeneficiaria: {
         Row: {
           created_at: string
+          facebook: string | null
           id_fundacion_beneficiaria: number
           id_plantilla: number
+          instagram: string | null
+          website: string | null
         }
         Insert: {
           created_at?: string
+          facebook?: string | null
           id_fundacion_beneficiaria: number
           id_plantilla: number
+          instagram?: string | null
+          website?: string | null
         }
         Update: {
           created_at?: string
+          facebook?: string | null
           id_fundacion_beneficiaria?: number
           id_plantilla?: number
+          instagram?: string | null
+          website?: string | null
         }
         Relationships: [
           {
@@ -360,3 +378,9 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+// Type aliases for convenience
+export type Plantilla = Tables<'Plantilla'>
+export type PlantillaItem = Tables<'PlantillaItem'>
+export type FundacionBeneficiaria = Tables<'FundacionBeneficiaria'>
+export type Eje = Tables<'Eje'>
