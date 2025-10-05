@@ -36,7 +36,6 @@ export default function SideMenu() {
             className=''
           />
         </figure>
-        {open && <p className="hidden sm:flex text-gray-800" >Stack-Lab</p> } 
       </section>
 
       <section className='flex flex-col items-center h-full my-12'>
