@@ -37,6 +37,7 @@ export default function SideMenu() {
             className=''
           />
         </figure>
+        {open && <p className="hidden sm:flex text-primary-500/90" >Fundacion Favorita</p> }
       </section>
 
       <section className='flex flex-col items-center h-full my-12'>

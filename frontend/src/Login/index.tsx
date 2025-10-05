@@ -4,14 +4,15 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import CustomInput from '../shared/components/form/CustomInput';
-import { AtSign, Eye, EyeClosed, Lock } from 'lucide-react';
+import { Eye, EyeClosed } from 'lucide-react';
 import { Field, FormikProvider, useFormik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { loginSchema } from './utils/schema';
 import { useLogin } from './hooks/useLogin';
 
 const Login = () => {
   const router = useRouter();
+  const pathname = usePathname();
 
   const [isVisible, setIsVisible] = useState(false);
   const toggleVisibility = () => setIsVisible(!isVisible);
@@ -43,8 +44,7 @@ const Login = () => {
 
   return (
     <main
-      className='w-screen min-h-[1000px] sm:min-h-[700px] h-screen flex flex-col-reverse sm:flex-row justify-center items-center p-[40px] gap-[8.125vw] text-default'
-      style={{background: "linear-gradient(63.36deg, #F72585 0%, #7209B7 25%, #3A0CA3 50%, #4361EE 75%, #4CC9F0 100%)"}}
+      className='w-screen min-h-[1000px] sm:min-h-[700px] h-screen flex flex-col-reverse sm:flex-row justify-center items-center p-[40px] gap-[8.125vw] text-default bg-white'
     >
       <section className='flex flex-col justify-center items-center gap-8'>
         <div className='w-full flex flex-col items-center sm:items-start'>
@@ -52,7 +52,7 @@ const Login = () => {
             Iniciar session
           </p>
           <p className='font-thin'>
-            Bienvenido de nuevo
+            Bienvenido
           </p>
         </div>
         <form className='w-[60vw] min-w-[225px] sm:w-[38vw] sm: max-w-[350px] h-fit flex flex-col justify-center items-center gap-6'>
@@ -62,15 +62,12 @@ const Login = () => {
               type="email"
               placeholder="Email"
               component={CustomInput}
-              startContent={
-                <AtSign className="w-6 text-secondary"/>
-              }
               isInvalid={
                 registerSubmit.errors.email &&
                 registerSubmit.touched.email
               }
               errorMessage={registerSubmit.errors.email}
-              className="border-secondary"
+              className="border-secondary w-[330px]"
             />
 
             <Field
@@ -78,15 +75,12 @@ const Login = () => {
               type={isVisible ? "text" : "password"}
               placeholder="Contraseña"
               component={CustomInput}
-              startContent={
-                <Lock className="w-6 text-secondary"/>
-              }
               endContent={
                 <button className="focus:outline-none" type="button" onClick={toggleVisibility}>
                   {isVisible ? (
-                    <Eye className="w-6 text-secondary" />
+                    <Eye className="w-6 text-neutral-500" />
                   ) : (
-                    <EyeClosed className="w-6 text-secondary" />
+                    <EyeClosed className="w-6 text-neutral-500" />
                   )}
                 </button>
               }
@@ -95,42 +89,36 @@ const Login = () => {
                 registerSubmit.touched.password
               }
               errorMessage={registerSubmit.errors.password}
-              className="border-secondary"
+              className="border-secondary w-[330px]"
             />
-            <div className='w-full flex justify-center font-thin text-sm'>
-              <Link
-                href="/passwordRecovery"
-                className='hover:text-default text-muted-foreground'
-              >
-                Olvidaste la contraseña
-              </Link>
-            </div>
 
             <Button
+              asChild
               size="lg"
-              className="w-full mt-10 font-bold rounded-full bg-primary hover:bg-primary/90"
-              onClick={() => registerSubmit.handleSubmit()}
+              className="w-full mt-10 font-bold rounded-full bg-black hover:bg-primary-500"
+              // onClick={() => registerSubmit.handleSubmit()}
               disabled={isPending}
             >
-              Iniciar session
+              <Link href={`${pathname !== '/login' ? '/dashboard' : '/mi-fundacion'}`}>Iniciar sesión</Link>
             </Button>
           </FormikProvider>
         </form>
+        {pathname !== '/login' &&
         <p className='font-thin text-sm'>
-          No tienes una cuenta aun? &nbsp;
+          Eres una fundación &nbsp;
           <Link
-            href="/register"
+            href="/login"
             className='font-extrabold text-default'
           >
-            Regístrate
+            Ingresa por aquí
           </Link>
-        </p>
+        </p>}
       </section>
       <Image
         src='/login.png'
         width={500}
         height={500}
-        className='sm:w-[35.156vw] sm:h-[35.156vw] w-[50vw] h-[50vw]'
+        className={`sm:w-[35.156vw] sm:h-[35.156vw] w-[50vw] h-[50vw] ${pathname === '/login' && 'grayscale'}`}
         alt="Login illustration"
       />
     </main>
