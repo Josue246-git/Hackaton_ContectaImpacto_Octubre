@@ -1,6 +1,6 @@
 ---
 description: Always use npm instead of Bun, pnpm, yarn, or other package managers.
-globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
+globs: "*.ts, *.tsx, *.html, *,css, *.js, *.jsx, package.json"
 alwaysApply: true
 ---
 
@@ -20,6 +20,16 @@ Always use npm instead of Bun or other package managers.
 - Remove any `bun.lockb` files and ensure `package-lock.json` is used
 - Always specify npm in documentation and commands
 - When in doubt, use `npm install` and `npm run` commands
+
+## Component Development Strategy
+
+- Always try to use existing shadcn/ui components first before creating custom components
+- Search for existing components in `src/components/ui/` directory
+- Use the available shadcn/ui components: Button, Input, Card, Dialog, Select, Badge, Table, Tooltip, etc.
+- Only create custom components when absolutely necessary and no existing shadcn component fits the need
+- When creating custom components, follow the same styling patterns as shadcn/ui components
+- Prefer composition over inheritance - combine existing shadcn components rather than creating new ones
+- Check the existing codebase patterns for component usage before implementing new functionality
 
 [byterover-mcp]
 
