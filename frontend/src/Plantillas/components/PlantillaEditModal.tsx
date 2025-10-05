@@ -31,11 +31,14 @@ export const PlantillaEditModal: React.FC<PlantillaEditModalProps> = ({
   const [descripcion, setDescripcion] = useState('')
 
   useEffect(() => {
-    if (plantilla) {
+    if (plantilla && isOpen) {
       setNombre(plantilla.nombre)
       setDescripcion(plantilla.descripcion || '')
+    } else if (!isOpen) {
+      setNombre('')
+      setDescripcion('')
     }
-  }, [plantilla])
+  }, [plantilla, isOpen])
 
   const handleSave = () => {
     if (!nombre.trim()) return

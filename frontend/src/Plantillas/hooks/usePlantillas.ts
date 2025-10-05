@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Plantilla } from '@/lib/database.types'
 import { useSnack } from '@/shared/hooks/useSnack'
-import { plantillasService } from '../services/plantillas.service'
+import { plantillasService, PlantillaWithRelations } from '../services/plantillas.service'
 
 export const usePlantillas = () => {
-  const [plantillas, setPlantillas] = useState<Plantilla[]>([])
+  const [plantillas, setPlantillas] = useState<PlantillaWithRelations[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedPlantilla, setSelectedPlantilla] = useState<Plantilla | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -45,7 +45,7 @@ export const usePlantillas = () => {
     setIsDeleteModalOpen(true)
   }
 
-  const handleSavePlantilla = async (nombre: string, descripcion: string, items: Array<{nombre: string, tipo: string, eje_id: number | null}>) => {
+  const handleSavePlantilla = async (nombre: string, descripcion: string, items: Array<{nombre: string, tipo: string, eje_id: number | null}>, fundacionesIds: number[]) => {
     if (!nombre.trim()) {
       enqueueSnack('El nombre de la plantilla es requerido', 'error')
       return
@@ -56,7 +56,7 @@ export const usePlantillas = () => {
 
     setLoading(true)
     try {
-      await plantillasService.create({ nombre: nombre.trim(), descripcion: descripcion.trim() || null }, validItems)
+      await plantillasService.create({ nombre: nombre.trim(), descripcion: descripcion.trim() || null }, validItems, fundacionesIds)
       enqueueSnack('Plantilla creada correctamente', 'success')
       setIsCreateModalOpen(false)
       await loadPlantillas()

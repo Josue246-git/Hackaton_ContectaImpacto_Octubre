@@ -1,20 +1,21 @@
 import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Pagination } from '@/components/ui/pagination'
 import { Edit, Trash2, Eye } from 'lucide-react'
-import { Plantilla } from '@/lib/database.types'
+import { PlantillaWithRelations } from '../services/plantillas.service'
 
 interface PlantillasTableProps {
-  plantillas: Plantilla[]
+  plantillas: PlantillaWithRelations[]
   page: number
   rowsPerPage: number
   onPageChange: (page: number) => void
-  onEdit: (plantilla: Plantilla) => void
-  onDelete: (plantilla: Plantilla) => void
-  onView?: (plantilla: Plantilla) => void
+  onEdit: (plantilla: PlantillaWithRelations) => void
+  onDelete: (plantilla: PlantillaWithRelations) => void
+  onView?: (plantilla: PlantillaWithRelations) => void
 }
 
 export const PlantillasTable: React.FC<PlantillasTableProps> = ({
@@ -37,7 +38,7 @@ export const PlantillasTable: React.FC<PlantillasTableProps> = ({
             <TableRow>
               <TableHead>ID</TableHead>
               <TableHead>Nombre</TableHead>
-              <TableHead>Descripción</TableHead>
+              <TableHead>Fundaciones asignadas</TableHead>
               <TableHead>Fecha de Creación</TableHead>
               <TableHead className="text-center">Acciones</TableHead>
             </TableRow>
@@ -59,12 +60,20 @@ export const PlantillasTable: React.FC<PlantillasTableProps> = ({
                   </TableCell>
                   <TableCell className="font-medium">{plantilla.nombre}</TableCell>
                   <TableCell>
-                    {plantilla.descripcion ? (
-                      <span className="text-sm text-muted-foreground line-clamp-2">
-                        {plantilla.descripcion}
-                      </span>
+                    {plantilla.PlantillaFundacionBeneficiaria && plantilla.PlantillaFundacionBeneficiaria.length > 0 ? (
+                      <div className="flex flex-wrap gap-1">
+                        {plantilla.PlantillaFundacionBeneficiaria.map((relacion) => (
+                          <Badge
+                            key={relacion.id_fundacion_beneficiaria}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {relacion.FundacionBeneficiaria.nombre_corto || relacion.FundacionBeneficiaria.nombre}
+                          </Badge>
+                        ))}
+                      </div>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground text-sm">Sin asignaciones</span>
                     )}
                   </TableCell>
                   <TableCell>

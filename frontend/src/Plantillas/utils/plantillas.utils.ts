@@ -1,9 +1,9 @@
-import { Plantilla } from '@/lib/database.types'
+import { PlantillaWithRelations } from '../services/plantillas.service'
 
 export const filterPlantillas = (
-  plantillas: Plantilla[],
+  plantillas: PlantillaWithRelations[],
   searchTerm: string
-): Plantilla[] => {
+): PlantillaWithRelations[] => {
   if (!searchTerm.trim()) return plantillas
 
   const lowerSearchTerm = searchTerm.toLowerCase()
