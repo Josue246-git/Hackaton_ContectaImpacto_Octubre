@@ -1,3 +1,4 @@
+import { Circle } from 'lucide-react';
 import {
   LucideIcon,
   ChartArea,
@@ -45,9 +46,9 @@ const menuLinks: LinkItem[] = [
   },
 
   {
-    name: '--- -',
-    href: '/',
-    icon: ChevronsRightLeft,
+    name: '-',
+    href: '',
+    icon: Circle,
   },
 
   {
@@ -57,9 +58,9 @@ const menuLinks: LinkItem[] = [
   },
 
   {
-    name: '--- --',
-    href: '/',
-    icon: ChevronsRightLeft,
+    name: '-',
+    href: '',
+    icon: Circle,
   },
   
   {
@@ -69,7 +70,7 @@ const menuLinks: LinkItem[] = [
   },
   {
     name: 'Reportes',
-    href: '/reportes',
+    href: '/fundacion-reportes',
     icon: FileText,
   },
   

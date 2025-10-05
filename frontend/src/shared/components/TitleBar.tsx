@@ -32,8 +32,9 @@ const TitleBar = ({ children, moduleName, className } : Props) => {
           variant="ghost"
           size="icon"
           onClick={() => setOpen(!open)}
+          className='ml-2 rounded-full'
         >
-          {open ? <PanelRightOpen className=''/> : <PanelLeftOpen className='' />}
+          {open ? <PanelRightOpen className='' /> : <PanelLeftOpen className='' />}
         </Button>
       </section>
 
@@ -45,7 +46,7 @@ const TitleBar = ({ children, moduleName, className } : Props) => {
         { children }
       </section>
       
-      <section className="w-[25%] flex items-center">
+      <section className="w-[25%] flex justify-end pr-6">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="w-12 h-12 cursor-pointer hover:scale-105 transition-transform">
@@ -59,18 +60,18 @@ const TitleBar = ({ children, moduleName, className } : Props) => {
             <DropdownMenuLabel>
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">
-                  {userInfo?.name} {userInfo?.lastName}
+                  {userInfo?.name ? userInfo?.name : 'Nombre'} {userInfo?.lastName ? userInfo?.lastName : 'Apellido'}
                 </p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  {userInfo?.email}
+                  {userInfo?.email ? userInfo?.email : 'email@example.com'}
                 </p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <a href="/login" className="flex items-center">
+              <a href="/" className="flex items-center">
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Log Out</span>
+                <span>Cerrar sesión</span>
               </a>
             </DropdownMenuItem>
           </DropdownMenuContent>
