@@ -33,6 +33,8 @@ interface AxisGroup {
 }
 
 export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] => {
+  console.log('Input template to transform:', template)
+
   // Group items by eje (only items with eje_id)
   const ejeGroups = new Map<number, PlantillaItemData[]>()
 
@@ -42,20 +44,28 @@ export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] 
         ejeGroups.set(item.eje_id, [])
       }
       ejeGroups.get(item.eje_id)!.push(item)
+    } else {
+      console.log('Item without eje_id:', item)
     }
-    // Items without eje_id are ignored
   })
+
+  console.log('Items grouped by eje:', Array.from(ejeGroups.entries()))
 
   // Transform to AxisGroup structure
   const axisGroups: AxisGroup[] = []
 
   ejeGroups.forEach((items, ejeId) => {
     const eje = template.ejes.find(e => e.id === ejeId)
-    if (!eje) return
+    console.log(`Looking for eje with id ${ejeId}:`, eje)
+
+    if (!eje) {
+      console.log(`Eje with id ${ejeId} not found in template.ejes`)
+      return
+    }
 
     const metrics: MetricColumn[] = items.map((item) => ({
       id: `${ejeId}-${item.id}`,
-      axisName: eje.descripcion,
+      axisName: eje.name || eje.descripcion, // Usar name si existe, si no descripcion
       metricName: item.nombre,
       values: {
         ene: '',
@@ -78,14 +88,18 @@ export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] 
       objetivo: item.objetivo
     }))
 
-    axisGroups.push({
+    const axisGroup = {
       id: ejeId.toString(),
-      name: eje.descripcion,
+      name: eje.name || eje.descripcion, // Usar name si existe, si no descripcion
       metrics,
       expanded: true
-    })
+    }
+
+    console.log('Created axis group:', axisGroup)
+    axisGroups.push(axisGroup)
   })
 
+  console.log('Final axis groups:', axisGroups)
   return axisGroups
 }
 
