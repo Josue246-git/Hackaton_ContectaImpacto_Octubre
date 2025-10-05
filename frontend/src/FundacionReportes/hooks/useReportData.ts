@@ -65,15 +65,26 @@ export const useReportData = (foundationId: number = 1): UseReportDataReturn => 
         }
 
         if (template) {
+          console.log('🔄 Processing template:', template)
           const transformedData = transformTemplateToReport(template)
+          console.log('🔄 Transformed data:', transformedData)
 
-          // Load existing reports and populate values
-          const reports = await getMonthlyReports(foundationId, parseInt(year))
+          if (transformedData.length === 0) {
+            console.log('⚠️ No axis groups generated from template - template may be empty')
+            // Create a fallback empty state or show appropriate message
+            setAxisGroups([])
+          } else {
+            // Load existing reports and populate values
+            const reports = await getMonthlyReports(foundationId, parseInt(year))
 
-          // Populate axis groups with existing data
-          const populatedData = await populateWithExistingData(transformedData, reports)
+            // Populate axis groups with existing data
+            const populatedData = await populateWithExistingData(transformedData, reports)
 
-          setAxisGroups(populatedData)
+            setAxisGroups(populatedData)
+          }
+        } else {
+          console.log('❌ No template found for foundation')
+          setAxisGroups([])
         }
       } catch (error) {
         console.error('Error loading data:', error)
@@ -260,7 +271,6 @@ export const useReportData = (foundationId: number = 1): UseReportDataReturn => 
   return {
     axisGroups,
     inputValues,
-    changedRows,
     hasChanges,
     loading,
     year,
@@ -271,3 +281,4 @@ export const useReportData = (foundationId: number = 1): UseReportDataReturn => 
     toggleAxis
   }
 }
+

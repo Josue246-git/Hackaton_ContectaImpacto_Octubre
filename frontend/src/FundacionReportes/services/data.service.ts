@@ -23,10 +23,17 @@ export class DataService {
     foundation: FundacionData | null
     template: PlantillaData | null
   }> {
+    console.log('🔄 Getting complete foundation data for:', foundationId)
+
     const [foundation, template] = await Promise.all([
       this.getFoundationData(foundationId),
       this.getFoundationTemplate(foundationId)
     ])
+
+    console.log('📊 Data service results:', {
+      foundation: foundation ? `found: ${foundation.nombre}` : 'null',
+      template: template ? `found: ${template.nombre}` : 'null'
+    })
 
     return { foundation, template }
   }

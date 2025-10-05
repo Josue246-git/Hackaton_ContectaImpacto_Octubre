@@ -4,11 +4,12 @@ import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Trash2 } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Plus, Trash2, Hash } from 'lucide-react'
 
 interface FormulaElement {
   id: string
-  type: 'indicator' | 'operator' | 'parenthesis'
+  type: 'indicator' | 'operator' | 'parenthesis' | 'number'
   value: string
 }
 
@@ -35,8 +36,8 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
 
     // Parse formula like $$("indicador 1" + "indicador 2") / "indicador 3"$$
     const parsed: FormulaElement[] = []
-    // Regex que captura: "texto entre comillas", operadores, paréntesis - EN ORDEN
-    const regex = /"[^"]+"|[+\-*/()]/g
+    // Regex que captura: "texto entre comillas", números, operadores, paréntesis - EN ORDEN
+    const regex = /"[^"]+"|\d+\.?\d*|[+\-*/()]/g
     const matches = value.matchAll(regex)
     let id = 0
 
@@ -57,6 +58,9 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
         if (ind) {
           parsed.push({ id: `${id++}`, type: 'indicator', value: ind.id })
         }
+      } else if (!isNaN(parseFloat(val))) {
+        // Es un número
+        parsed.push({ id: `${id++}`, type: 'number', value: val })
       }
     }
 
@@ -66,6 +70,7 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
   const [selectedIndicador, setSelectedIndicador] = useState<string>('')
   const [selectedOperator, setSelectedOperator] = useState<string>('')
   const [selectedParenthesis, setSelectedParenthesis] = useState<string>('')
+  const [numberValue, setNumberValue] = useState<string>('')
 
   const operators = [
     { key: '+', label: '+' },
@@ -92,6 +97,8 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
       if (el.type === 'indicator') {
         const ind = indicadores.find(i => i.id === el.value)
         return ind ? `"${ind.nombre}"` : ''
+      } else if (el.type === 'number') {
+        return el.value
       } else if (el.type === 'parenthesis') {
         return el.value
       }
@@ -141,6 +148,22 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
     setSelectedParenthesis('')
   }
 
+  const addNumber = () => {
+    if (!numberValue || numberValue.trim() === '') return
+
+    // Validar que sea un número válido
+    const numValue = parseFloat(numberValue)
+    if (isNaN(numValue)) return
+
+    const newElements = [...elements, {
+      id: `${Date.now()}`,
+      type: 'number' as const,
+      value: numValue.toString()
+    }]
+    updateFormula(newElements)
+    setNumberValue('')
+  }
+
   const removeElement = (id: string) => {
     const newElements = elements.filter(el => el.id !== id)
     updateFormula(newElements)
@@ -166,6 +189,20 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
               {element.type === 'indicator' ? (
                 <Badge variant="secondary" className="pr-1 gap-1">
                   {indicadores.find(i => i.id === element.value)?.nombre || 'Desconocido'}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                    onClick={() => removeElement(element.id)}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              ) : element.type === 'number' ? (
+                <Badge variant="outline" className="pr-1 gap-1">
+                  <Hash className="w-3 h-3 mr-1" />
+                  {element.value}
                   <Button
                     type="button"
                     variant="ghost"
@@ -283,6 +320,29 @@ export const FormulaBuilder: React.FC<FormulaBuilderProps> = ({
         >
           <Plus className="w-4 h-4 mr-1" />
           Paréntesis
+        </Button>
+      </div>
+
+      {/* Add Number */}
+      <div className="flex gap-2">
+        <Input
+          type="number"
+          placeholder="Ingresar número"
+          value={numberValue}
+          onChange={(e) => setNumberValue(e.target.value)}
+          className="flex-grow"
+          min="0"
+          step="0.01"
+        />
+        <Button
+          type="button"
+          onClick={addNumber}
+          disabled={!numberValue || numberValue.trim() === ''}
+          variant="outline"
+          size="sm"
+        >
+          <Plus className="w-4 h-4 mr-1" />
+          Número
         </Button>
       </div>
 

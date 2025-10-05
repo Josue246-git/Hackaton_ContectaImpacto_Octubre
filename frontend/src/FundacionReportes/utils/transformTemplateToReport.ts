@@ -1,51 +1,26 @@
 import { PlantillaData, PlantillaItemData } from '../services/fundacionReportes.service'
-
-interface MetricColumn {
-  id: string
-  axisName: string
-  metricName: string
-  values: {
-    ene: string
-    feb: string
-    mar: string
-    abr: string
-    may: string
-    jun: string
-    jul: string
-    ago: string
-    sep: string
-    oct: string
-    nov: string
-    dic: string
-    total: string
-  }
-  tipo: string
-  formula: string | null
-  unidad: string | null
-  objetivo: number | null
-}
-
-interface AxisGroup {
-  id: string
-  name: string
-  metrics: MetricColumn[]
-  expanded: boolean
-}
+import type { AxisGroup, MetricColumn } from '../types'
 
 export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] => {
   console.log('Input template to transform:', template)
+  console.log('Template items count:', template.items?.length || 0)
+  console.log('Template items:', template.items)
+  console.log('Template ejes count:', template.ejes?.length || 0)
+  console.log('Template ejes:', template.ejes)
 
   // Group items by eje (only items with eje_id)
   const ejeGroups = new Map<number, PlantillaItemData[]>()
 
-  template.items.forEach(item => {
+  template.items.forEach((item, index) => {
+    console.log(`Processing item ${index}:`, item)
     if (item.eje_id) {
+      console.log(`✅ Item has eje_id: ${item.eje_id}`)
       if (!ejeGroups.has(item.eje_id)) {
         ejeGroups.set(item.eje_id, [])
       }
       ejeGroups.get(item.eje_id)!.push(item)
     } else {
-      console.log('Item without eje_id:', item)
+      console.log('❌ Item without eje_id:', item)
     }
   })
 
@@ -65,7 +40,6 @@ export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] 
 
     const metrics: MetricColumn[] = items.map((item) => ({
       id: `${ejeId}-${item.id}`,
-      axisName: eje.name || eje.descripcion, // Usar name si existe, si no descripcion
       metricName: item.nombre,
       values: {
         ene: '',
@@ -79,18 +53,17 @@ export const transformTemplateToReport = (template: PlantillaData): AxisGroup[] 
         sep: '',
         oct: '',
         nov: '',
-        dic: '',
-        total: ''
+        dic: ''
       },
-      tipo: item.tipo,
-      formula: item.formula,
-      unidad: item.unidad,
-      objetivo: item.objetivo
+      tipo: (item.tipo === 'calculated' ? 'calculated' : 'regular') as 'regular' | 'calculated',
+      formula: item.formula || undefined,
+      unidad: item.unidad || undefined
     }))
 
-    const axisGroup = {
+    const axisGroup: AxisGroup = {
       id: ejeId.toString(),
       name: eje.name || eje.descripcion, // Usar name si existe, si no descripcion
+      color: eje.color,
       metrics,
       expanded: true
     }
